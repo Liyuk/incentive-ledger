@@ -20,13 +20,14 @@ COMPILED_DIR = WEB_DIR / "compiled"
 DOCS_DIR = PROJECT_ROOT / "docs"
 
 JS_ORDER = [
+    "i18n.js",
     "components.js",
     "charts.js",
     "engine.js",
-    "tabs/economics.js",
-    "tabs/ledgers.js",
-    "tabs/simulator.js",
-    "tabs/governance.js",
+    "tabs/facts.js",
+    "tabs/decisions.js",
+    "tabs/exceptions.js",
+    "tabs/measurement.js",
     "app.js",
 ]
 
@@ -74,7 +75,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Incentive Ledger · Four-Ledger Growth &amp; Adversarial Sandbox</title>
+<title>Incentive Ledger · Four-Layer MECE Growth &amp; Boundary Kernel</title>
 <style>
 {styles_css}
 {themes_css}
@@ -84,17 +85,21 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <header>
   <div class="header-top">
     <div class="header-title">
-      <h1>⚖️ Incentive Ledger Sandbox</h1>
-      <p>30-Day Boundary Kernel Simulation (2026.11.15–12.14 · {event_count} Events · {grant_count} Grants · 6 Campaigns · Seed {seed})</p>
+      <h1 id="headerTitle">⚖️ Incentive Ledger Sandbox</h1>
+      <p id="headerSubtitle">30-Day Boundary Kernel Simulation (2026.11.15–12.14 · {event_count} Events · {grant_count} Grants · 6 Campaigns · Seed {seed})</p>
     </div>
     <div class="header-controls">
       <div id="headerProofPill" class="proof-pill">✅ $0.00 Ledger Drift</div>
       <button type="button" id="headerDiffsPill" class="diffs-pill">📋 {open_diffs} Open Diffs ({diff_count} total)</button>
       <button type="button" id="headerResetBtn" class="header-btn" title="Reset simulator mutations">↺ Reset</button>
+      <div class="lang-switch" role="group" aria-label="Language Switcher">
+        <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+      </div>
       <div class="appearance-wrap">
         <button type="button" id="appearanceBtn" class="header-btn" aria-expanded="false" aria-haspopup="true">🎨 Appearance</button>
         <div id="appearancePopover" class="appearance-popover">
-          <div class="appearance-pop-title">Sandbox Theme</div>
+          <div id="appearancePopTitle" class="appearance-pop-title">Sandbox Theme</div>
           <select id="themeSelect" class="appearance-select" aria-label="Select sandbox visual theme">
             <option value="classic">Swiss Fintech Light (Default)</option>
             <option value="linear-dark">Linear Dark</option>
@@ -106,16 +111,16 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
     </div>
   </div>
   <nav class="tabs" role="tablist" aria-label="Incentive Ledger Views">
-    <button type="button" class="tab-btn active" role="tab" data-tab="economics" aria-selected="true">📊 1. Economics &amp; Proof</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="ledgers" aria-selected="false">📒 2. Ledgers &amp; Evidence</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="simulator" aria-selected="false">⚡ 3. Adversarial Simulator</button>
-    <button type="button" class="tab-btn" role="tab" data-tab="governance" aria-selected="false">🛡️ 4. Pools &amp; Governance</button>
+    <button type="button" class="tab-btn active" role="tab" data-tab="facts" aria-selected="true">📒 1. Fact Layer</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="decisions" aria-selected="false">⚙️ 2. Decision Layer</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="exceptions" aria-selected="false">⚡ 3. Exception &amp; Clawback</button>
+    <button type="button" class="tab-btn" role="tab" data-tab="measurement" aria-selected="false">📊 4. Measurement Layer</button>
   </nav>
 </header>
 <main>
   <div class="banner">
-    <span><strong>Boundary Manager Architecture:</strong> Zero external CDN · Pure Python 3.12 stdlib kernel + Strict TypeScript interactive sandbox · Deterministic seed <span class="mono">{seed}</span></span>
-    <span class="mono" style="color:var(--primary);font-weight:600;">4 Ledgers · Tri-Timestamp · Proportional Clawbacks</span>
+    <span id="topBannerLeft"><strong>MECE 4-Layer Boundary Architecture:</strong> Fact / Decision / Exception &amp; Clawback / Measurement · Zero external CDN · Seed <span class="mono">{seed}</span></span>
+    <span id="topBannerRight" class="mono" style="color:var(--primary);font-weight:600;">4 Ledgers · Tri-Timestamp · Proportional Clawbacks</span>
   </div>
   <div id="tabContent"></div>
 </main>

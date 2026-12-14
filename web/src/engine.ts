@@ -1,12 +1,17 @@
 /// <reference path="./types.ts" />
+/// <reference path="./i18n.ts" />
 
 namespace ILSandbox {
   export interface SimDeltaLog {
     stepId: number;
     title: string;
+    titleZh: string;
     outcome: string;
+    outcomeZh: string;
     summary: string;
+    summaryZh: string;
     newEntries: string[];
+    newEntriesZh: string[];
     reconciliationDriftCents: number;
   }
 
@@ -172,14 +177,27 @@ namespace ILSandbox {
       return base.toISOString().replace(".000Z", "Z");
     }
 
-    private pushDelta(title: string, outcome: string, summary: string, newEntries: string[]): SimDeltaLog {
+    private pushDelta(
+      title: string,
+      titleZh: string,
+      outcome: string,
+      outcomeZh: string,
+      summary: string,
+      summaryZh: string,
+      newEntries: string[],
+      newEntriesZh: string[]
+    ): SimDeltaLog {
       const recon = this.recomputeReconciliation();
       const log: SimDeltaLog = {
         stepId: this.stepCounter++,
         title,
+        titleZh,
         outcome,
+        outcomeZh,
         summary,
+        summaryZh,
         newEntries,
+        newEntriesZh,
         reconciliationDriftCents: recon.drift_cents,
       };
       this.deltas.unshift(log);
@@ -222,9 +240,13 @@ namespace ILSandbox {
       });
       return this.pushDelta(
         "Duplicate Webhook Replay",
+        "重复 Webhook 重放",
         "Suppressed (Idempotent)",
+        "已幂等拦截",
         `Replayed settled webhook ${target.external_event_id} for ${target.order_id}. CashFactStore and EntitlementLedger ignored duplicate mutation; opened ${diffId} (duplicate_event).`,
-        [`Diff ${diffId} (duplicate_event, $0.00 impact)`]
+        `重放了已结算订单 ${target.order_id} 的回调 ${target.external_event_id}。CashFactStore 与 EntitlementLedger 幂等忽略重复写入，并生成差异工单 ${diffId} (duplicate_event)。`,
+        [`Diff ${diffId} (duplicate_event, $0.00 impact)`],
+        [`差异单 ${diffId}（重复事件，账目影响 $0.00）`]
       );
     }
 
@@ -285,9 +307,13 @@ namespace ILSandbox {
       });
       return this.pushDelta(
         "Late Conversion (v1 -> v2 Drift)",
+        "跨版本迟到转化 (v1 → v2)",
         "Quarantined (window_late)",
+        "已隔离 (window_late)",
         `CashSettlementFact ${factId} ($112.00) recorded immutably; attribution matched v1 via occurred_at (${occ}) and quarantined as ${diffId} instead of mis-evaluating under v2.`,
-        [`CashFact ${factId} ($112.00)`, `Diff ${diffId} (window_late)`]
+        `现金事实 ${factId} ($112.00) 已不可变落账；系统按 occurred_at (${occ}) 锚定旧版 v1 规则并隔离为 ${diffId}，避免错用新版本 v2 误判。`,
+        [`CashFact ${factId} ($112.00)`, `Diff ${diffId} (window_late)`],
+        [`现金事实 ${factId} ($112.00)`, `差异单 ${diffId} (window_late)`]
       );
     }
 
@@ -327,9 +353,13 @@ namespace ILSandbox {
       });
       return this.pushDelta(
         "Re-Attribution Reversal Attempt",
+        "外部渠道抢归因冲突",
         "Original Binding Preserved",
+        "已保留原始不可变绑定",
         `Rejected paid_search overwrite on ${binding.user_id}; immutable binding ${binding.binding_id} untouched and conflict routed to ${diffId}.`,
-        [`Diff ${diffId} (reattribution_conflict)`]
+        `已拦截 paid_search 对用户 ${binding.user_id} 的覆盖请求；原始归因绑定 ${binding.binding_id} 保持不变，冲突已路由至 ${diffId}。`,
+        [`Diff ${diffId} (reattribution_conflict)`],
+        [`差异单 ${diffId} (reattribution_conflict)`]
       );
     }
 
@@ -551,9 +581,13 @@ namespace ILSandbox {
 
       return this.pushDelta(
         "Self-Referral Fraud Ring Burst",
+        "自邀请刷单环爆发",
         "Risk Decision: FREEZE (Score 96/100)",
+        "风控决策：FREEZE 冻结（评分 96/100）",
         `Kept paid CashSettlementFact ${factId} ($75.00), detected cycle + device cluster, froze $40.00 reward in ${lotId} & ${pool.pool_id}, expected_risk_cost=${ILUI.fmtCents(expCost)}.`,
-        [`CashFact ${factId} ($75.00)`, `Risk ${riskId} (FREEZE)`, `Grant ${grantId} (frozen $40.00)`]
+        `保留已结算现金事实 ${factId} ($75.00)，识别循环自邀请与设备聚簇，将 $40.00 奖励冻结在 ${lotId} 与 ${pool.pool_id}，预期风险成本=${ILUI.fmtCents(expCost)}。`,
+        [`CashFact ${factId} ($75.00)`, `Risk ${riskId} (FREEZE)`, `Grant ${grantId} (frozen $40.00)`],
+        [`现金事实 ${factId} ($75.00)`, `风控 ${riskId} (FREEZE)`, `发放单 ${grantId}（冻结 $40.00）`]
       );
     }
 
@@ -879,11 +913,23 @@ namespace ILSandbox {
         grant_id: grantId,
       });
 
+      const createdNotesZh = [
+        `现金事实 ${payFactId} (+$200.00) 与退款事实 ${refFactId} (-${ILUI.fmtCents(refundCents)})`,
+        `权益批次 ${lotId}: 发放 ${grantPts} | 已核销 ${spentPts} | 逆向追回 ${recoveredPts} | 剩余可用 ${remainingAvail}`,
+      ];
+      if (deficitPts > 0) {
+        createdNotesZh.push(`差异工单 ${this.state.diffs[0].diff_id}（追回缺口 ${ILUI.fmtCents(deficitPts)}）`);
+      }
+
       return this.pushDelta(
         `${refundPct}% Partial Refund Clawback (${spentPts} pts pre-spent)`,
+        `${refundPct}% 部分退款比例追回（预先消费 ${spentPts} 积分）`,
         deficitPts > 0 ? `Clawed Back ${recoveredPts} pts + ${ILUI.fmtCents(deficitPts)} Deficit` : `Clean Recovery (${recoveredPts} pts)`,
+        deficitPts > 0 ? `追回 ${recoveredPts} 积分 + ${ILUI.fmtCents(deficitPts)} 缺口差异` : `足额追回 (${recoveredPts} 积分)`,
         `User ${userId} earned ${grantPts} pts ($40), spent ${spentPts} pts, then refunded ${refundPct}%. Reversed ${recoveredPts} unspent pts back to ${pool.pool_id}; ${deficitPts > 0 ? `recorded ${deficitPts} pts (${ILUI.fmtCents(deficitPts)}) clawback_deficit work item.` : "0 deficit."}`,
-        createdNotes
+        `用户 ${userId} 获得 ${grantPts} 积分 ($40)、预先消费 ${spentPts} 积分后发起 ${refundPct}% 退款。系统优先逆向冲销 ${recoveredPts} 未消费积分返还至 ${pool.pool_id}；${deficitPts > 0 ? `超额消费部分生成 ${deficitPts} 积分 (${ILUI.fmtCents(deficitPts)}) 追回缺口工单。` : "无缺口。"}`,
+        createdNotes,
+        createdNotesZh
       );
     }
 
@@ -943,20 +989,32 @@ namespace ILSandbox {
 
       return this.pushDelta(
         "Flash Pool Cap Exhaustion Check",
+        "闪促预算池触顶自动熔断",
         "Auto-Paused (Cap Enforced)",
+        "已自动暂停（硬上限生效）",
         `Order ${orderId} ($650.00) paid cash fact recorded cleanly, but $250.00 reward reservation was rejected because ${pool.pool_id} has ${ILUI.fmtCents(pool.available_cents)} available.`,
-        [`CashFact ${factId} ($650.00)`, `Ineligibility: campaign_budget_paused`]
+        `订单 ${orderId} ($650.00) 现金支付事实正常落账，但 $250.00 激励预算预留被拒绝，因为预算池 ${pool.pool_id} 仅剩 ${ILUI.fmtCents(pool.available_cents)} 可用。`,
+        [`CashFact ${factId} ($650.00)`, `Ineligibility: campaign_budget_paused`],
+        [`现金事实 ${factId} ($650.00)`, `拦截原因：campaign_budget_paused`]
       );
     }
 
     public approveProposal(proposalId: string, approverId: string, note: string): { ok: boolean; message: string } {
       const prop = this.state.proposals.find((p) => p.proposal_id === proposalId);
-      if (!prop) return { ok: false, message: "Proposal not found." };
-      if (prop.status !== "PENDING_APPROVAL") return { ok: false, message: "Proposal already decided." };
+      if (!prop) return { ok: false, message: ILI18n.pick("Proposal not found.", "未找到该提案。") };
+      if (prop.status !== "PENDING_APPROVAL") {
+        return { ok: false, message: ILI18n.pick("Proposal already decided.", "该提案已完成审批。") };
+      }
       const cleanApprover = approverId.trim();
-      if (!cleanApprover) return { ok: false, message: "Approver ID is required." };
+      if (!cleanApprover) return { ok: false, message: ILI18n.pick("Approver ID is required.", "必须填写审批人 ID。") };
       if (cleanApprover === prop.proposer_id) {
-        return { ok: false, message: "Four-eyes rule: approver_id cannot equal proposer_id." };
+        return {
+          ok: false,
+          message: ILI18n.pick(
+            "Four-eyes rule: approver_id cannot equal proposer_id.",
+            "四眼审批规则拦截：审批人 approver_id 不能与发起人 proposer_id 相同。"
+          ),
+        };
       }
       const now = this.nextTs();
 
@@ -1141,7 +1199,13 @@ namespace ILSandbox {
       prop.approval_note = note || "Approved in governance console";
       prop.decided_at = now;
       this.recomputeReconciliation();
-      return { ok: true, message: `Approved ${prop.proposal_id} with $0.00 ledger conservation.` };
+      return {
+        ok: true,
+        message: ILI18n.pick(
+          `Approved ${prop.proposal_id} with $0.00 ledger conservation.`,
+          `已通过四眼审批并落账 ${prop.proposal_id}，四账本漂移保持 $0.00。`
+        ),
+      };
     }
   }
 }

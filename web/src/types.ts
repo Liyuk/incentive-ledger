@@ -1,4 +1,5 @@
-type TabKey = "economics" | "ledgers" | "simulator" | "governance";
+type TabKey = "facts" | "decisions" | "exceptions" | "measurement";
+type Lang = "en" | "zh";
 
 interface ReconciliationCheck {
   name: string;

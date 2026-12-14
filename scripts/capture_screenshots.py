@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve docs/ locally, run Playwright interactive smoke checks, capture 1440x900 PNGs, and convert to WebP."""
+"""Serve docs/ locally, run Playwright MECE 4-layer & ZH/EN smoke checks, capture 1440x900 PNGs, and convert to WebP."""
 
 from __future__ import annotations
 
@@ -40,27 +40,41 @@ def main() -> None:
             page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
             page.on("console", lambda msg: errors.append(f"console.error: {msg.text}") if msg.type == "error" else None)
 
-            # 1. Hero screenshot: Economics & Proof tab
-            page.goto(f"{base_url}?tab=economics", wait_until="networkidle")
+            # 1. Hero EN: Tab 1 · Fact Layer (?tab=facts&lang=en)
+            page.goto(f"{base_url}?tab=facts&lang=en", wait_until="networkidle")
             page.wait_for_selector("#headerProofPill")
             proof_text = page.inner_text("#headerProofPill")
-            assert "$0.00 Ledger Drift" in proof_text, f"Unexpected proof text: {proof_text}"
+            assert "$0.00 Ledger Drift" in proof_text, f"Unexpected EN proof text: {proof_text}"
+            tab_body = page.inner_text("#tabContent")
+            assert "S-GRADE FACT LAYER" in tab_body
+            assert "Treatment Cohort" not in tab_body, "Probabilistic M-grade chart leaked into Fact Layer"
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero.png"), full_page=False)
 
-            # 2. Ledgers & Evidence tab: inspect u_clawback_demo timeline
-            page.click('button[data-tab="ledgers"]')
-            page.wait_for_selector("#evidenceUserSelect")
-            page.wait_for_timeout(150)
-            page.screenshot(path=str(SCREENSHOTS_DIR / "ledger-reconciliation.png"), full_page=False)
-
-            # Test switching to FIFO user u_points_fifo
-            page.click('button[data-anchor-user="u_points_fifo"]')
-            page.wait_for_timeout(150)
-            eq_text = page.inner_text(".equation-box")
+            # Verify FIFO lot projection sub-view in Fact Layer
+            page.click('button[data-fact-view="entitlements"]')
+            page.wait_for_selector('button[data-fifo-user="u_points_fifo"]')
+            page.click('button[data-fifo-user="u_points_fifo"]')
+            page.wait_for_timeout(100)
+            eq_text = page.inner_text("#tabContent")
             assert "expired (200)" in eq_text and "available (3,000)" in eq_text, f"Unexpected FIFO eq: {eq_text}"
 
-            # 3. Adversarial Simulator tab: trigger live injections and assert $0.00 drift holds
-            page.click('button[data-tab="simulator"]')
+            # 2. Hero ZH: Tab 1 · Fact Layer (?tab=facts&lang=zh)
+            page.goto(f"{base_url}?tab=facts&lang=zh", wait_until="networkidle")
+            page.wait_for_selector("#headerProofPill")
+            proof_zh = page.inner_text("#headerProofPill")
+            assert "$0.00 账目漂移" in proof_zh, f"Unexpected ZH proof text: {proof_zh}"
+            nav_text = page.inner_text("nav.tabs")
+            assert "1. 事实账本层" in nav_text and "4. 经营度量层" in nav_text, f"Unexpected ZH nav: {nav_text}"
+            page.screenshot(path=str(SCREENSHOTS_DIR / "hero-zh.png"), full_page=False)
+
+            # 3. Tab 2 · Decision Layer (?tab=decisions&lang=en)
+            page.goto(f"{base_url}?tab=decisions&lang=en", wait_until="networkidle")
+            page.wait_for_selector("#riskExpSlider")
+            dec_text = page.inner_text("#tabContent")
+            assert "DECISION LAYER" in dec_text and "LastClickPlugin" in dec_text
+
+            # 4. Tab 3 · Exception & Clawback Layer (?tab=exceptions)
+            page.goto(f"{base_url}?tab=exceptions&lang=en", wait_until="networkidle")
             page.wait_for_selector("#injClawbackBtn")
             page.click("#injClawbackBtn")
             page.wait_for_timeout(100)
@@ -73,13 +87,19 @@ def main() -> None:
             assert "$0.00 Ledger Drift" in proof_after, f"Drift broke after injections: {proof_after}"
             page.screenshot(path=str(SCREENSHOTS_DIR / "adversarial-simulator.png"), full_page=False)
 
-            # 4. Governance tab: verify human approval gate updates ledgers with $0.00 drift
-            page.click('button[data-tab="governance"]')
+            # Verify Four-Eyes proposal approval in Exception & Clawback Layer
             page.wait_for_selector("button[data-approve-prop]")
             page.click("button[data-approve-prop]")
             page.wait_for_timeout(150)
             proof_gov = page.inner_text("#headerProofPill")
             assert "$0.00 Ledger Drift" in proof_gov, f"Drift broke after proposal approval: {proof_gov}"
+
+            # 5. Tab 4 · Measurement Layer (?tab=measurement)
+            page.goto(f"{base_url}?tab=measurement&lang=en", wait_until="networkidle")
+            page.wait_for_selector("#optBudgetSlider")
+            meas_text = page.inner_text("#tabContent")
+            assert "M-GRADE READ-ONLY BOUNDARY" in meas_text and "ROI Waterfall" in meas_text
+            page.screenshot(path=str(SCREENSHOTS_DIR / "measurement-layer.png"), full_page=False)
 
             browser.close()
 
@@ -89,7 +109,7 @@ def main() -> None:
         raise RuntimeError(f"Browser console/page errors detected: {errors}")
 
     # Convert PNGs to WebP via cwebp
-    for name in ["hero", "adversarial-simulator", "ledger-reconciliation"]:
+    for name in ["hero", "hero-zh", "adversarial-simulator", "measurement-layer"]:
         png = SCREENSHOTS_DIR / f"{name}.png"
         webp = SCREENSHOTS_DIR / f"{name}.webp"
         subprocess.run(["cwebp", "-q", "88", str(png), "-o", str(webp)], check=True)

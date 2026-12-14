@@ -27,6 +27,12 @@ class TestWebBundle(unittest.TestCase):
         self.assertNotIn("http://cdn.", html)
         self.assertNotIn("fonts.googleapis.com", html)
 
+        # Verify strict MECE 4-layer tabs and ZH/EN bilingual controls
+        for tab in ("facts", "decisions", "exceptions", "measurement"):
+            self.assertIn(f'data-tab="{tab}"', html)
+        self.assertIn('data-lang="zh"', html)
+        self.assertIn('data-lang="en"', html)
+
         # Verify embedded bundle JSON matches docs/demo_bundle.json
         bundle = json.loads(json_path.read_text(encoding="utf-8"))
         self.assertTrue(bundle["reconciliation"]["passed"])
@@ -43,6 +49,12 @@ class TestWebBundle(unittest.TestCase):
                 tmp.flush()
                 proc = subprocess.run([node_bin, "--check", tmp.name], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_v1_1_screenshots_exist(self) -> None:
+        shots_dir = ROOT / "docs" / "screenshots"
+        for name in ("hero", "hero-zh", "adversarial-simulator", "measurement-layer"):
+            self.assertTrue((shots_dir / f"{name}.png").exists(), f"Missing {name}.png")
+            self.assertTrue((shots_dir / f"{name}.webp").exists(), f"Missing {name}.webp")
 
 
 if __name__ == "__main__":

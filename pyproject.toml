@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "incentive-ledger"
-version = "1.0.0"
+version = "1.1.0"
 description = "Auditable growth & incentive ledger kernel: Cash/Entitlements/Budget/Price separation, tri-timestamp attribution, explainable fraud governance, proportional clawbacks, and $0.00 reconciliation."
 readme = "README.md"
 requires-python = ">=3.12"

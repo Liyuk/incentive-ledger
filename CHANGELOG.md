@@ -2,6 +2,17 @@
 
 All notable changes to `incentive-ledger` will be documented in this file.
 
+## [1.1.0] - 2026-12-14
+
+### Changed
+- **Strict MECE 4-Layer Information Architecture (`web/`, `scripts/build_demo.py`, `docs/index.html`)**: Eliminated previous cross-tab overlap by reorganizing the workbench around Liyuk's `Fact / Decision / Measurement` boundary thesis:
+  - **Tab 1 · Fact Layer (`?tab=facts`)**: Pure S-grade deterministic accounting facts (`CashSettlementFact`, `EntitlementLedger` FIFO lots, `BudgetLedger` pools, `PriceSnapshot` receipts, and 5-invariant `$0.00` Conservation Proof) with zero probabilistic or causal attribution estimates.
+  - **Tab 2 · Decision Layer (`?tab=decisions`)**: Forward policy execution — pluggable attribution (`LastClickPlugin`, `InviteCodePlugin`, `TieredReferralPlugin`) + immutable bindings, campaign rule-version pinning & stacking exclusivity / budget guardrails (`IneligibilityLog`), and explainable risk decisions (`allow | review | block | freeze` + `rule_version` + `expected_risk_cost`).
+  - **Tab 3 · Exception & Clawback Layer (`?tab=exceptions`)**: Live Adversarial Event Injector, Tri-Timestamp Quarantine Queue (`duplicate_event`, `window_late`, `reattribution_conflict`), proportional partial-refund clawbacks & `clawback_deficit` causal traces, and the Four-Eyes `PENDING_APPROVAL` proposal queue.
+  - **Tab 4 · Measurement Layer (`?tab=measurement`)**: Strictly isolated M-grade causal evaluation featuring an explicit read-only boundary badge, `Treatment vs Control` lift chart, **ROI Waterfall** (`net_incremental_profit`), diminishing-returns risk-constrained budget allocation simulator, and read-only `MultiTouchMeasurementPlugin` snapshots.
+- **Full `中文 / EN` Bilingual UI (`web/src/i18n.ts`, `?lang=zh|en`)**: Added header `中文 / EN` switcher and URL `?lang=zh|en` support translating all 4 MECE tabs, header badges, KPI cards, invariant check labels, table columns, journal statuses, adversarial logs, proposal controls, and SVG charts.
+- **Documentation & Visual Proof (`docs/PROJECT_STORY.md`, `README.md`, `README.zh-CN.md`, `scripts/capture_screenshots.py`)**: Realigned documentation narrative around the 4 MECE layers, updated Playwright E2E smoke assertions, and captured 1440×900 PNG/WebP screenshots (`hero.png`, `hero-zh.png`, `adversarial-simulator.png`, `measurement-layer.png`).
+
 ## [1.0.0] - 2026-12-14
 
 ### Added
