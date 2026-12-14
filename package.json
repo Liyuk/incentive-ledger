@@ -1,0 +1,14 @@
+{
+  "name": "incentive-ledger",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Auditable growth & incentive ledger kernel with standalone TypeScript interactive sandbox",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:web": "tsc",
+    "build:demo": "tsc && python3 scripts/build_demo.py"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

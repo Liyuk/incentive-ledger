@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LedgerSnapshot",
+  "type": "object",
+  "required": [
+    "seed",
+    "generated_at",
+    "reconciliation",
+    "campaigns",
+    "budget_pools",
+    "cash_facts",
+    "entitlement_entries",
+    "budget_entries",
+    "price_snapshots",
+    "grants",
+    "diffs",
+    "risk_assessments",
+    "economics"
+  ],
+  "properties": {
+    "seed": { "type": "integer" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "reconciliation": {
+      "type": "object",
+      "required": ["passed", "drift_cents", "checks"],
+      "properties": {
+        "passed": { "type": "boolean" },
+        "drift_cents": { "type": "integer" },
+        "checks": { "type": "array" }
+      }
+    },
+    "campaigns": { "type": "array" },
+    "budget_pools": { "type": "array" },
+    "cash_facts": { "type": "array" },
+    "entitlement_entries": { "type": "array" },
+    "budget_entries": { "type": "array" },
+    "price_snapshots": { "type": "array" },
+    "grants": { "type": "array" },
+    "diffs": { "type": "array" },
+    "risk_assessments": { "type": "array" },
+    "economics": { "type": "object" }
+  }
+}

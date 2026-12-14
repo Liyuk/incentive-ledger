@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ReconciliationDiff",
+  "type": "object",
+  "required": [
+    "diff_id",
+    "diff_type",
+    "status",
+    "amount_cents",
+    "entity_id",
+    "created_at",
+    "summary"
+  ],
+  "properties": {
+    "diff_id": { "type": "string", "minLength": 1 },
+    "diff_type": {
+      "type": "string",
+      "enum": [
+        "duplicate_event",
+        "window_late",
+        "reattribution_conflict",
+        "amount_mismatch",
+        "state_mismatch",
+        "clawback_deficit",
+        "internal_missing",
+        "external_missing",
+        "schema_invalid"
+      ]
+    },
+    "status": { "type": "string", "enum": ["open", "investigating", "adjusted", "dismissed"] },
+    "amount_cents": { "type": "integer", "minimum": 0 },
+    "points_deficit": { "type": "integer", "minimum": 0 },
+    "entity_id": { "type": "string", "minLength": 1 },
+    "created_at": { "type": "string", "format": "date-time" },
+    "summary": { "type": "string", "minLength": 1 }
+  }
+}

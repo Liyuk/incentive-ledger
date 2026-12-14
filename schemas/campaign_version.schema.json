@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CampaignVersion",
+  "type": "object",
+  "required": [
+    "campaign_id",
+    "rule_version",
+    "name",
+    "effective_from",
+    "effective_until",
+    "status",
+    "exclusivity_group",
+    "attribution_mode",
+    "benefit_type",
+    "budget_pool_id"
+  ],
+  "properties": {
+    "campaign_id": { "type": "string", "minLength": 1 },
+    "rule_version": { "type": "string", "pattern": "^v[0-9]+(\\.[0-9]+)*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "effective_from": { "type": "string", "format": "date-time" },
+    "effective_until": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["draft", "scheduled", "running", "paused", "ended"] },
+    "exclusivity_group": { "type": "string", "minLength": 1 },
+    "attribution_mode": { "type": "string", "enum": ["last_click", "invite_code", "tiered_referral", "direct_order"] },
+    "benefit_type": { "type": "string", "enum": ["points", "cashback_cents", "scoped_coupon", "quota_allowance"] },
+    "budget_pool_id": { "type": "string", "minLength": 1 },
+    "max_ingestion_delay_seconds": { "type": "integer", "minimum": 0 },
+    "per_order_cap_cents": { "type": "integer", "minimum": 0 },
+    "min_order_cents": { "type": "integer", "minimum": 0 }
+  }
+}

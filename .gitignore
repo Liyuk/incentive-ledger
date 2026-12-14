@@ -1,0 +1,21 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+dist/
+build/
+
+# Node / TypeScript build artifacts
+node_modules/
+web/compiled/
+
+# Local private runs & transient artifacts
+local_data/
+inbox/
+outputs/
+.env
+.env.*
+.DS_Store

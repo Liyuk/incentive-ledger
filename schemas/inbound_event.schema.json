@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "InboundEvent",
+  "type": "object",
+  "required": [
+    "external_event_id",
+    "event_type",
+    "user_id",
+    "occurred_at",
+    "received_at",
+    "schema_version"
+  ],
+  "properties": {
+    "external_event_id": { "type": "string", "minLength": 1 },
+    "event_type": {
+      "type": "string",
+      "enum": ["touch", "signup", "payment_settled", "refund_settled", "chargeback_settled", "consume_entitlement", "reattribution_claim"]
+    },
+    "user_id": { "type": "string", "minLength": 1 },
+    "order_id": { "type": ["string", "null"] },
+    "campaign_id": { "type": ["string", "null"] },
+    "gross_cents": { "type": "integer", "minimum": 0 },
+    "fee_cents": { "type": "integer", "minimum": 0 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "received_at": { "type": "string", "format": "date-time" },
+    "schema_version": { "type": "string", "minLength": 1 },
+    "channel": { "type": "string" },
+    "cohort": { "type": "string", "enum": ["treatment", "control"] }
+  }
+}

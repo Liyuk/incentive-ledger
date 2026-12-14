@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incentive-ledger"
+version = "1.0.0"
+description = "Auditable growth & incentive ledger kernel: Cash/Entitlements/Budget/Price separation, tri-timestamp attribution, explainable fraud governance, proportional clawbacks, and $0.00 reconciliation."
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Liyuk" }]
+dependencies = []
+
+[project.scripts]
+incentive-ledger = "incentive_ledger.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
