@@ -2,17 +2,19 @@
 /// <reference path="./i18n.ts" />
 /// <reference path="./components.ts" />
 /// <reference path="./engine.ts" />
-/// <reference path="./tabs/facts.ts" />
-/// <reference path="./tabs/decisions.ts" />
-/// <reference path="./tabs/exceptions.ts" />
-/// <reference path="./tabs/measurement.ts" />
+/// <reference path="./tabs/overview.ts" />
+/// <reference path="./tabs/accounts.ts" />
+/// <reference path="./tabs/journal.ts" />
+/// <reference path="./tabs/campaigns.ts" />
+/// <reference path="./tabs/clawbacks.ts" />
+/// <reference path="./tabs/reconciliation.ts" />
 
 interface Window {
   __INCENTIVE_LEDGER_BUNDLE__: DemoBundle;
 }
 
 namespace ILApp {
-  let currentTab: TabKey = "facts";
+  let currentTab: TabKey = "overview";
   let kernel: ILSandbox.BrowserLedgerKernel;
 
   const CLI_VERIFY_SNIPPET = `git clone https://github.com/Liyuk/incentive-ledger.git
@@ -64,61 +66,73 @@ assert report.passed and report.drift_cents == 0`;
   function resolveInitialTab(): TabKey {
     const params = new URLSearchParams(window.location.search);
     const t = params.get("tab");
-    if (t === "facts" || t === "decisions" || t === "exceptions" || t === "measurement") {
+    if (
+      t === "overview" ||
+      t === "accounts" ||
+      t === "journal" ||
+      t === "campaigns" ||
+      t === "clawbacks" ||
+      t === "reconciliation"
+    ) {
       return t;
     }
-    if (t === "ledgers") return "facts";
-    if (t === "governance") return "decisions";
-    if (t === "simulator") return "exceptions";
-    if (t === "economics") return "measurement";
-    return "facts";
+    if (t === "facts" || t === "ledgers") return "overview";
+    if (t === "decisions" || t === "governance") return "campaigns";
+    if (t === "exceptions" || t === "simulator") return "clawbacks";
+    if (t === "measurement" || t === "economics") return "reconciliation";
+    return "overview";
+  }
+
+  function tabTitlePair(tab: TabKey): [string, string] {
+    if (tab === "overview") return ["Overview", "账本总览"];
+    if (tab === "accounts") return ["Chart of Accounts", "账户科目表"];
+    if (tab === "journal") return ["Journal Entries", "复式流水"];
+    if (tab === "campaigns") return ["Campaigns & Simulator", "活动与算价"];
+    if (tab === "clawbacks") return ["Clawbacks & Risk", "风控与追回"];
+    return ["Reconciliation", "对账校验"];
   }
 
   function updateHeaderBadges(): void {
     const recon = kernel.state.reconciliation;
+    const tb = kernel.getTrialBalance();
+    const balanced = recon.passed && tb.differenceCents === 0;
     const proofEl = document.getElementById("headerProofPill");
-    const diffsEl = document.getElementById("headerDiffsPill");
     if (proofEl) {
-      proofEl.className = `proof-pill ${recon.passed ? "" : "failed"}`;
-      proofEl.textContent = recon.passed
-        ? ILI18n.pick("✅ $0.00 Ledger Drift", "✅ $0.00 账目漂移")
-        : ILI18n.pick(`❌ Drift ${ILUI.fmtCents(recon.drift_cents)}`, `❌ 漂移 ${ILUI.fmtCents(recon.drift_cents)}`);
+      proofEl.className = `status-pill ${balanced ? "balanced" : "failed"}`;
+      proofEl.textContent = balanced
+        ? ILI18n.pick("Balanced · $0.00 Diff", "借贷平衡 · $0.00 差额")
+        : ILI18n.pick(`Unbalanced · ${ILUI.fmtCents(tb.differenceCents)}`, `差额 ${ILUI.fmtCents(tb.differenceCents)}`);
     }
-    if (diffsEl) {
-      diffsEl.textContent = ILI18n.pick(
-        `📋 ${recon.summary.open_diffs_count} Open Diffs`,
-        `📋 ${recon.summary.open_diffs_count} 条待处理差异`
-      );
+
+    const sideStatusEl = document.getElementById("sidebarLedgerHealth");
+    if (sideStatusEl) {
+      sideStatusEl.textContent = balanced
+        ? ILI18n.pick(`${kernel.journalEntries.length} entries · $0.00 diff`, `${kernel.journalEntries.length} 笔凭证 · 差额 $0.00`)
+        : ILI18n.pick("Drift detected", "检测到差额");
     }
   }
 
   function updateModalCopy(): void {
     const title = document.getElementById("embedModalTitle");
     if (title) {
-      title.textContent = ILI18n.pick(
-        "Embed Kernel / CLI Verify",
-        "嵌入零依赖 Python 内核与 CLI 校验"
-      );
+      title.textContent = ILI18n.pick("Embed Kernel / CLI Verify", "嵌入 Python 核算内核与 CLI 校验");
     }
     const lead = document.getElementById("embedModalLead");
     if (lead) {
       lead.textContent = ILI18n.pick(
-        "This interactive accounting whitepaper runs a browser mirror of the embeddable Python >= 3.12 stdlib kernel (zero pip runtime dependencies). Verify conservation locally or embed IncentiveKernel directly in Python:",
-        "本交互式复式记账白皮书与可嵌入的 Python >= 3.12 标准库内核同构（零第三方 pip 运行时依赖）。可在本地一键复核 $0.00 守恒或直接在 Python 服务中嵌入 IncentiveKernel："
+        "This console mirrors the zero-dependency Python >= 3.12 stdlib IncentiveKernel. Run reconciliation locally or embed it directly in your billing/promo service:",
+        "本控制台与零外部 pip 依赖的 Python >= 3.12 标准库内核 IncentiveKernel 保持同步，可在本地运行校验或在业务服务中直接嵌入调用："
       );
     }
     const closeBtn = document.getElementById("closeEmbedModalBtn");
-    if (closeBtn) {
-      closeBtn.textContent = ILI18n.pick("✕ Close", "✕ 关闭");
-    }
+    if (closeBtn) closeBtn.textContent = ILI18n.pick("✕ Close", "✕ 关闭");
+
     const cliLabel = document.getElementById("cliSnippetLabel");
-    if (cliLabel) {
-      cliLabel.textContent = ILI18n.pick("1. CLI Verify & Test Suite", "1. 命令行守恒校验与测试门禁");
-    }
+    if (cliLabel) cliLabel.textContent = ILI18n.pick("1. CLI Verify & Test Suite", "1. 命令行对账校验与测试");
+
     const apiLabel = document.getElementById("apiSnippetLabel");
-    if (apiLabel) {
-      apiLabel.textContent = ILI18n.pick("2. Embeddable Python Double-Entry Kernel API", "2. 可嵌入 Python 双录内核 API 示例");
-    }
+    if (apiLabel) apiLabel.textContent = ILI18n.pick("2. Python Double-Entry Kernel API", "2. Python 复式账本内核 API");
+
     const copyCliBtn = document.getElementById("copyCliVerifyBtn");
     if (copyCliBtn && copyCliBtn.dataset.copied !== "true") {
       copyCliBtn.textContent = ILI18n.pick("Copy CLI Verify", "复制校验命令");
@@ -127,6 +141,7 @@ assert report.passed and report.drift_cents == 0`;
     if (copyApiBtn && copyApiBtn.dataset.copied !== "true") {
       copyApiBtn.textContent = ILI18n.pick("Copy Python API", "复制 Python 示例");
     }
+
     const cliPre = document.getElementById("cliSnippetPre");
     if (cliPre) cliPre.textContent = CLI_VERIFY_SNIPPET;
     const apiPre = document.getElementById("apiSnippetPre");
@@ -134,84 +149,48 @@ assert report.passed and report.drift_cents == 0`;
   }
 
   function updateChromeCopy(): void {
-    const st = kernel.state;
-    const eventCount = st.event_timelines.length;
-    const grantCount = st.grants.length;
-
     document.title = ILI18n.pick(
-      "Incentive Ledger · Interactive Accounting Whitepaper & Embeddable Kernel",
-      "Incentive Ledger · 交互式复式记账白皮书与可嵌入 Python 内核"
+      "Incentive Ledger · Credits & Double-Entry Console",
+      "Incentive Ledger · 营销赠金与复式账本控制台"
     );
 
-    const titleEl = document.getElementById("headerTitle");
-    if (titleEl) {
-      titleEl.textContent = ILI18n.pick("⚖️ Incentive Ledger", "⚖️ Incentive Ledger · 权益复式账本");
+    const brandSub = document.getElementById("sidebarBrandSub");
+    if (brandSub) {
+      brandSub.textContent = ILI18n.pick("Credits & Ledger · v1.3.0", "营销赠金复式账本 · v1.3.0");
     }
 
-    const subEl = document.getElementById("headerSubtitle");
-    if (subEl) {
-      subEl.textContent = ILI18n.pick(
-        `Interactive Accounting Whitepaper · Embeddable Python Double-Entry Kernel (${eventCount} Events · ${grantCount} Grants · 6 Campaigns)`,
-        `交互式会计白皮书 · 可嵌入零依赖 Python 复式核算内核（${eventCount} 条事件 · ${grantCount} 笔发放 · 6 个活动）`
-      );
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+      const pair = tabTitlePair(currentTab);
+      pageTitle.textContent = ILI18n.pick(pair[0], pair[1]);
     }
+
+    const navLabels: Record<TabKey, [string, string]> = {
+      overview: ["Overview", "账本总览"],
+      accounts: ["Chart of Accounts", "账户科目表"],
+      journal: ["Journal Entries", "复式流水"],
+      campaigns: ["Campaigns & Simulator", "活动与算价"],
+      clawbacks: ["Clawbacks & Risk", "风控与追回"],
+      reconciliation: ["Reconciliation", "对账校验"],
+    };
+
+    document.querySelectorAll<HTMLButtonElement>(".nav-item").forEach((btn) => {
+      const key = btn.dataset.tab as TabKey;
+      const span = btn.querySelector(".nav-label");
+      if (key && navLabels[key] && span) {
+        span.textContent = ILI18n.pick(navLabels[key][0], navLabels[key][1]);
+      }
+    });
 
     const embedBtn = document.getElementById("embedKernelBtn");
     if (embedBtn) {
       embedBtn.textContent = ILI18n.pick("</> Embed Kernel", "</> 嵌入内核");
-      embedBtn.title = ILI18n.pick(
-        "Copy CLI verification command & embeddable Python API snippet",
-        "复制命令行校验指令与可嵌入 Python 内核示例"
-      );
-    }
-
-    const bannerEmbedBtn = document.getElementById("bannerEmbedBtn");
-    if (bannerEmbedBtn) {
-      bannerEmbedBtn.textContent = ILI18n.pick("Embed Kernel / CLI Verify", "嵌入内核 / CLI 校验");
     }
 
     const resetBtn = document.getElementById("headerResetBtn");
     if (resetBtn) {
-      resetBtn.textContent = ILI18n.pick("↺ Reset", "↺ 重置");
-      resetBtn.title = ILI18n.pick("Reset interactive ledger mutations", "重置交互式演练状态");
+      resetBtn.textContent = ILI18n.pick("Reset", "重置");
     }
-
-    const appBtn = document.getElementById("appearanceBtn");
-    if (appBtn) {
-      appBtn.textContent = ILI18n.pick("🎨 Theme", "🎨 主题");
-    }
-
-    const popTitle = document.getElementById("appearancePopTitle");
-    if (popTitle) {
-      popTitle.textContent = ILI18n.pick("Ledger Theme", "账簿主题切换");
-    }
-
-    const themeSel = document.getElementById("themeSelect") as HTMLSelectElement | null;
-    if (themeSel) {
-      const labels: Record<string, [string, string]> = {
-        classic: ["Swiss Archival Bookkeeping (Default)", "瑞士复式档案账簿（默认）"],
-        "linear-dark": ["Linear Dark", "Linear 深色模式"],
-        "ft-ledger": ["FT Retro Ledger", "FT 复古财经纸"],
-        eink: ["E-Ink Monochrome", "E-Ink 水墨单色"],
-      };
-      Array.from(themeSel.options).forEach((opt) => {
-        const pair = labels[opt.value];
-        if (pair) opt.textContent = ILI18n.pick(pair[0], pair[1]);
-      });
-    }
-
-    const tabLabels: Record<TabKey, [string, string]> = {
-      facts: ["📒 1. Fact Layer", "📒 1. 事实账本层"],
-      decisions: ["⚙️ 2. Decision Layer", "⚙️ 2. 决策规则层"],
-      exceptions: ["⚡ 3. Exception & Clawback", "⚡ 3. 异常追回与对抗"],
-      measurement: ["📊 4. Measurement Layer", "📊 4. 经营度量层"],
-    };
-    document.querySelectorAll<HTMLButtonElement>(".tab-btn").forEach((b) => {
-      const key = b.dataset.tab as TabKey;
-      if (key && tabLabels[key]) {
-        b.textContent = ILI18n.pick(tabLabels[key][0], tabLabels[key][1]);
-      }
-    });
 
     const lang = ILI18n.getLang();
     document.querySelectorAll<HTMLButtonElement>(".lang-btn").forEach((b) => {
@@ -220,21 +199,7 @@ assert report.passed and report.drift_cents == 0`;
       b.setAttribute("aria-pressed", String(isMatch));
     });
 
-    const bannerLeft = document.getElementById("topBannerLeft");
-    if (bannerLeft) {
-      bannerLeft.innerHTML = ILI18n.pick(
-        "<strong>Interactive Accounting Whitepaper &amp; Embeddable Kernel:</strong> MECE 4-Layer Boundary (Fact · Decision · Exception · Measurement)",
-        "<strong>交互式会计白皮书与可嵌入内核：</strong>严格四层 MECE 边界（事实账本 / 决策规则 / 异常追回 / 经营度量）"
-      );
-    }
-    const bannerRight = document.getElementById("topBannerRight");
-    if (bannerRight) {
-      bannerRight.textContent = ILI18n.pick(
-        "Python 3.12 Stdlib · 4 Ledgers · Tri-Timestamp",
-        "Python 3.12 零依赖 · 四本独立账 · 三时间戳"
-      );
-    }
-
+    ILUI.updateThemeBtnLabel();
     updateModalCopy();
     updateHeaderBadges();
   }
@@ -242,11 +207,18 @@ assert report.passed and report.drift_cents == 0`;
   function renderActiveTab(): void {
     const host = document.getElementById("tabContent");
     if (!host) return;
-    document.querySelectorAll<HTMLButtonElement>(".tab-btn").forEach((b) => {
+
+    document.querySelectorAll<HTMLButtonElement>(".nav-item").forEach((b) => {
       const isMatch = b.dataset.tab === currentTab;
       b.classList.toggle("active", isMatch);
-      b.setAttribute("aria-selected", String(isMatch));
+      b.setAttribute("aria-current", isMatch ? "page" : "false");
     });
+
+    const pageTitle = document.getElementById("pageTitle");
+    if (pageTitle) {
+      const pair = tabTitlePair(currentTab);
+      pageTitle.textContent = ILI18n.pick(pair[0], pair[1]);
+    }
     updateHeaderBadges();
 
     const onMutated = () => {
@@ -254,14 +226,26 @@ assert report.passed and report.drift_cents == 0`;
       renderActiveTab();
     };
 
-    if (currentTab === "facts") {
-      ILTabFacts.render(host, kernel);
-    } else if (currentTab === "decisions") {
-      ILTabDecisions.render(host, kernel);
-    } else if (currentTab === "exceptions") {
-      ILTabExceptions.render(host, kernel, onMutated);
+    const openEmbedModal = () => {
+      const modal = document.getElementById("embedKernelModal");
+      if (modal) {
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+    };
+
+    if (currentTab === "overview") {
+      ILTabOverview.render(host, kernel, onMutated, switchTab);
+    } else if (currentTab === "accounts") {
+      ILTabAccounts.render(host, kernel);
+    } else if (currentTab === "journal") {
+      ILTabJournal.render(host, kernel);
+    } else if (currentTab === "campaigns") {
+      ILTabCampaigns.render(host, kernel, onMutated);
+    } else if (currentTab === "clawbacks") {
+      ILTabClawbacks.render(host, kernel, onMutated);
     } else {
-      ILTabMeasurement.render(host, kernel);
+      ILTabReconciliation.render(host, kernel, openEmbedModal);
     }
   }
 
@@ -301,7 +285,7 @@ assert report.passed and report.drift_cents == 0`;
     };
 
     document.getElementById("embedKernelBtn")?.addEventListener("click", openModal);
-    document.getElementById("bannerEmbedBtn")?.addEventListener("click", openModal);
+    document.getElementById("sidebarEmbedBtn")?.addEventListener("click", openModal);
     document.getElementById("closeEmbedModalBtn")?.addEventListener("click", closeModal);
 
     modal.addEventListener("click", (ev) => {
@@ -345,8 +329,9 @@ assert report.passed and report.drift_cents == 0`;
     currentTab = resolveInitialTab();
     ILI18n.setLang(ILI18n.resolveInitialLang());
     ILUI.initAppearance();
+    ILUI.wireJournalInspector();
 
-    document.querySelectorAll<HTMLButtonElement>(".tab-btn").forEach((btn) => {
+    document.querySelectorAll<HTMLButtonElement>(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab as TabKey;
         if (target) switchTab(target);
@@ -358,11 +343,6 @@ assert report.passed and report.drift_cents == 0`;
         const lang = btn.dataset.lang as Lang;
         if (lang === "zh" || lang === "en") switchLang(lang);
       });
-    });
-
-    document.getElementById("headerDiffsPill")?.addEventListener("click", () => {
-      ILTabExceptions.focusDiffQueue();
-      switchTab("exceptions");
     });
 
     document.getElementById("headerResetBtn")?.addEventListener("click", () => {

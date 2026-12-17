@@ -30,81 +30,111 @@ namespace ILI18n {
     return currentLang === "zh" ? zh : en;
   }
 
-  const CAMPAIGN_ZH: Record<string, string> = {
-    "CMP-REFERRAL-CASHBACK": "邀请好友 $25 阶梯返现",
-    "CMP-FIRST-ORDER-TIER": "首单阶梯满减券",
-    "CMP-DOUBLE-POINTS": "双倍积分激励活动",
-    "CMP-FLASH-POOL": "限额闪促预算池",
-    "CMP-CLAWBACK-CASCADE": "高客单留存返现（追回级联）",
-    "CMP-FRAUD-RING": "开放链接社交拉新（高风险环）",
+  const CAMPAIGN_SLUGS: Record<string, [string, string]> = {
+    "CMP-FIRST-ORDER-TIER": ["welcome_20 · Welcome $20 Credit", "welcome_20 · 新客首单立减 $20"],
+    "CMP-CLAWBACK-CASCADE": ["q4_vip_cashback · Q4 VIP Cashback", "q4_vip_cashback · Q4 VIP 满额返现"],
+    "CMP-REFERRAL-CASHBACK": ["referral_25 · Refer-a-Friend $25", "referral_25 · 邀请好友 $25 返现"],
+    "CMP-DOUBLE-POINTS": ["loyalty_2x · 2x Loyalty Credits", "loyalty_2x · 双倍积分权益"],
+    "CMP-FLASH-POOL": ["flash_credit_250 · Enterprise Sprint $250", "flash_credit_250 · 限额闪促 $250 赠金"],
+    "CMP-FRAUD-RING": ["social_invite_40 · Social Invite $40", "social_invite_40 · 社交裂变 $40 奖励"],
   };
 
-  export function campaignName(id: string, fallbackEn: string): string {
-    if (currentLang === "zh" && CAMPAIGN_ZH[id]) return CAMPAIGN_ZH[id];
+  export function campaignDisplay(id: string, fallbackEn: string): string {
+    const pair = CAMPAIGN_SLUGS[id];
+    if (pair) return pick(pair[0], pair[1]);
     return fallbackEn;
   }
 
+  export function campaignCode(id: string): string {
+    if (id === "CMP-FIRST-ORDER-TIER") return "welcome_20";
+    if (id === "CMP-CLAWBACK-CASCADE") return "q4_vip_cashback";
+    if (id === "CMP-REFERRAL-CASHBACK") return "referral_25";
+    if (id === "CMP-DOUBLE-POINTS") return "loyalty_2x";
+    if (id === "CMP-FLASH-POOL") return "flash_credit_250";
+    if (id === "CMP-FRAUD-RING") return "social_invite_40";
+    return id;
+  }
+
   const CHECK_LABELS: Record<string, [string, string]> = {
-    budget_pool_conservation: ["Budget Pool Conservation", "预算池守恒校验"],
-    entitlement_lot_conservation: ["Entitlement FIFO Lot Conservation", "FIFO 权益批次守恒校验"],
-    price_snapshot_arithmetic: ["PriceSnapshot Arithmetic", "算价快照算术守恒"],
-    cross_ledger_grant_conservation: ["Cross-Ledger Grant Conservation", "跨账本发放与追回缺口守恒"],
-    measurement_boundary_isolation: ["Measurement Boundary Isolation", "M 级度量与 S 级账本隔离校验"],
+    double_entry_balance: ["Double-Entry Posting Balance", "复式分录借贷平衡 (Σ Debit == Σ Credit)"],
+    budget_pool_conservation: ["Budget Pool Reserve Conservation", "营销预算池预留与余额守恒"],
+    entitlement_lot_conservation: ["Wallet & FIFO Lot Conservation", "用户钱包与 FIFO 批次守恒"],
+    price_snapshot_arithmetic: ["Order Price Snapshot Arithmetic", "订单算价快照算术守恒"],
+    cross_ledger_grant_conservation: ["Cross-Ledger Grant & Clawback Parity", "跨账本发放与追回缺口一致性"],
+    measurement_boundary_isolation: ["Read-Only Analytics Isolation", "分析度量与核心账本只读隔离"],
   };
 
   export function checkName(name: string): string {
     const pair = CHECK_LABELS[name];
     if (!pair) return name;
-    return currentLang === "zh" ? `${pair[1]} (${name})` : `${pair[0]} (${name})`;
+    return currentLang === "zh" ? `${pair[1]}` : `${pair[0]}`;
   }
 
-  export function checkDetail(c: ReconciliationCheck, st: DemoBundle): string {
-    if (currentLang !== "zh") return c.detail;
+  export function checkDetail(c: ReconciliationCheck, st: DemoBundle, entryCount = 0): string {
+    if (currentLang !== "zh") {
+      if (c.name === "double_entry_balance" && entryCount > 0) {
+        return `Verified ${entryCount} journal entries (Σ Debit == Σ Credit)`;
+      }
+      if (c.name === "measurement_boundary_isolation") {
+        return "Analytics metrics remain strictly read-only with zero ledger writes";
+      }
+      return c.detail;
+    }
+    if (c.name === "double_entry_balance") {
+      return `已校验 ${entryCount} 笔复式凭证，每笔均满足 借方总额 == 贷方总额`;
+    }
     if (c.name === "budget_pool_conservation") {
-      return `已核验 ${st.budget_pools.length} 个预算池与 ${st.budget_entries.length} 条预算流水`;
+      return `已核验 ${st.budget_pools.length} 个资金池与 ${st.budget_entries.length} 条预算流水`;
     }
     if (c.name === "entitlement_lot_conservation") {
-      return `已核验 ${st.entitlement_lots.length} 个 FIFO 批次与 ${st.entitlement_entries.length} 条权益流水`;
+      return `已核验 ${st.entitlement_lots.length} 个 FIFO 权益批次与 ${st.entitlement_entries.length} 条账户流水`;
     }
     if (c.name === "price_snapshot_arithmetic") {
-      return `已核验 ${st.price_snapshots.length} 份不可变 Quote/Commit/Charge/Settle 快照`;
+      return `已核验 ${st.price_snapshots.length} 份订单算价快照 (原价 − 折扣 = 实付)`;
     }
     if (c.name === "cross_ledger_grant_conservation") {
       const deficits = st.diffs.filter((d) => d.diff_type === "clawback_deficit").length;
-      return `已核验 ${st.grants.length} 笔发放跨权益账、预算账与 ${deficits} 条追回缺口守恒`;
+      return `已核验 ${st.grants.length} 笔赠金发放跨账本守恒与 ${deficits} 笔追回缺口挂账`;
     }
     if (c.name === "measurement_boundary_isolation") {
-      return "已确认 S 级核心账本内零概率度量 (Measurement) 数值污染";
+      return "已确认统计分析指标完全只读隔离，零账本写入污染";
     }
     return c.detail;
   }
 
   const DIFF_LABELS: Record<string, [string, string]> = {
-    duplicate_event: ["duplicate_event", "重复事件 (duplicate_event)"],
-    window_late: ["window_late", "跨窗迟到 (window_late)"],
-    reattribution_conflict: ["reattribution_conflict", "抢归因冲突 (reattribution_conflict)"],
-    clawback_deficit: ["clawback_deficit", "追回缺口 (clawback_deficit)"],
+    duplicate_event: ["duplicate_event", "重复回调"],
+    window_late: ["window_late", "延迟入账"],
+    reattribution_conflict: ["reattribution_conflict", "归因冲突"],
+    clawback_deficit: ["clawback_deficit", "追回缺口"],
   };
 
   export function diffTypeLabel(dt: string): string {
     const pair = DIFF_LABELS[dt];
     if (!pair) return dt;
-    return currentLang === "zh" ? pair[1] : pair[0];
+    return currentLang === "zh" ? `${pair[1]} (${pair[0]})` : pair[0];
   }
 
   const STATUS_LABELS: Record<string, [string, string]> = {
-    open: ["open", "待处理 (open)"],
-    adjusted: ["adjusted", "已调账 (adjusted)"],
-    dismissed: ["dismissed", "已忽略 (dismissed)"],
-    running: ["running", "运行中 (running)"],
-    paused: ["paused", "已暂停 (paused)"],
-    superseded: ["superseded", "已替代 (superseded)"],
-    allow: ["ALLOW", "放行 (ALLOW)"],
-    review: ["REVIEW", "复核 (REVIEW)"],
-    block: ["BLOCK", "拦截 (BLOCK)"],
-    freeze: ["FREEZE", "冻结 (FREEZE)"],
-    PENDING_APPROVAL: ["PENDING_APPROVAL", "待四眼审批"],
-    APPROVED: ["APPROVED", "已审批落账"],
+    posted: ["posted", "已入账"],
+    pending: ["pending", "待入账"],
+    reversed: ["reversed", "已冲销"],
+    active: ["active", "正常"],
+    frozen: ["frozen", "已冻结"],
+    open: ["open", "待处理"],
+    adjusted: ["adjusted", "已调账"],
+    dismissed: ["dismissed", "已关闭"],
+    clawed_back: ["clawed_back", "已追回"],
+    waived: ["waived", "已豁免"],
+    running: ["active", "生效中"],
+    paused: ["paused", "已暂停"],
+    ended: ["ended", "已结束"],
+    allow: ["allow", "放行"],
+    review: ["review", "待复核"],
+    block: ["block", "拦截"],
+    freeze: ["freeze", "冻结"],
+    PENDING_APPROVAL: ["pending_approval", "待四眼审批"],
+    APPROVED: ["approved", "已审批落账"],
   };
 
   export function statusLabel(s: string): string {
@@ -113,26 +143,11 @@ namespace ILI18n {
     return currentLang === "zh" ? pair[1] : pair[0];
   }
 
-  export function pluginLabel(p: string): string {
-    if (currentLang !== "zh") return p;
-    if (p === "LastClickPlugin") return "末次点击 (LastClickPlugin)";
-    if (p === "InviteCodePlugin") return "邀请码绑定 (InviteCodePlugin)";
-    if (p === "TieredReferralPlugin") return "阶梯裂变 (TieredReferralPlugin)";
-    return p;
-  }
-
-  export function factTypeLabel(ft: string): string {
-    if (currentLang !== "zh") return ft;
-    if (ft === "payment_settled") return "支付结算 (payment_settled)";
-    if (ft === "refund_settled") return "退款结算 (refund_settled)";
-    return ft;
-  }
-
-  export function reasonCodeLabel(code: string): string {
-    if (currentLang !== "zh") return code;
-    if (code === "campaign_budget_paused") return "预算池触顶自动暂停 (campaign_budget_paused)";
-    if (code === "exclusivity_conflict") return "活动互斥组拦截 (exclusivity_conflict)";
-    if (code === "min_order_not_met") return "未达最低订单门槛 (min_order_not_met)";
-    return code;
+  export function groupLabel(g: AccountGroup): string {
+    if (g === "LIABILITY") return pick("LIABILITY · User Credit Wallet", "负债类 · 用户赠金钱包");
+    if (g === "EXPENSE") return pick("EXPENSE · Promo Subsidy", "费用类 · 营销补贴支出");
+    if (g === "ASSET") return pick("ASSET · Platform Funding Pool", "资产类 · 平台资金池");
+    if (g === "REVENUE") return pick("REVENUE · Settled Orders", "收入类 · 已结算订单");
+    return pick("EQUITY · Funding Capital", "权益类 · 平台核定拨款");
   }
 }

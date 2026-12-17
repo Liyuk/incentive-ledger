@@ -1,8 +1,8 @@
 {
   "name": "incentive-ledger",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "private": true,
-  "description": "Auditable growth & incentive ledger kernel with standalone TypeScript interactive accounting whitepaper",
+  "description": "Auditable growth & incentive ledger kernel with standalone TypeScript double-entry billing credits console",
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build:web": "tsc",

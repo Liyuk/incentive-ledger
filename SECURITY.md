@@ -6,8 +6,8 @@ Security and ledger-integrity fixes are actively maintained on the latest minor 
 
 | Version | Supported |
 | --- | --- |
-| `1.2.x` | Yes |
-| `< 1.2.0` | Upgrade to `1.2.x` |
+| `1.3.x` | Yes |
+| `< 1.3.0` | Upgrade to `1.3.x` |
 
 ## Scope of Security & Integrity Reports
 

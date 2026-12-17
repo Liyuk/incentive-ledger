@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "incentive-ledger"
-version = "1.2.0"
-description = "Auditable growth & incentive ledger kernel: Cash/Entitlements/Budget/Price separation, tri-timestamp attribution, explainable fraud governance, proportional clawbacks, and $0.00 reconciliation."
+version = "1.3.0"
+description = "Auditable growth & incentive ledger kernel with a Modern Treasury / Stripe Billing Credits style double-entry console, FIFO lots, proportional clawbacks, and $0.00 reconciliation."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }

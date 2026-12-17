@@ -1,5 +1,70 @@
-type TabKey = "facts" | "decisions" | "exceptions" | "measurement";
+type TabKey = "overview" | "accounts" | "journal" | "campaigns" | "clawbacks" | "reconciliation";
 type Lang = "en" | "zh";
+type AccountGroup = "ASSET" | "LIABILITY" | "EXPENSE" | "REVENUE" | "EQUITY";
+type JournalStatus = "posted" | "pending" | "reversed";
+type UserTier = "new" | "standard" | "vip";
+type ItemEligibility = "all" | "exclude_clearance" | "electronics_only";
+
+interface LedgerAccount {
+  account_id: string;
+  code: string;
+  name: string;
+  name_zh: string;
+  group: AccountGroup;
+  normal_balance: "DEBIT" | "CREDIT";
+  pending_cents: number;
+  posted_cents: number;
+  available_cents: number;
+  status: "active" | "frozen" | "paused";
+  subtitle?: string;
+}
+
+interface JournalPosting {
+  account_id: string;
+  account_code: string;
+  account_name: string;
+  account_name_zh: string;
+  account_group: AccountGroup;
+  direction: "DEBIT" | "CREDIT";
+  amount_cents: number;
+  status: "posted" | "pending";
+}
+
+interface JournalEntry {
+  entry_id: string;
+  timestamp: string;
+  event_type: string;
+  description: string;
+  description_zh: string;
+  status: JournalStatus;
+  idempotency_key: string;
+  correlation_id: string;
+  user_id?: string;
+  campaign_id?: string;
+  order_id?: string;
+  debit_total_cents: number;
+  credit_total_cents: number;
+  postings: JournalPosting[];
+  metadata: Record<string, unknown>;
+}
+
+interface ClawbackScenario {
+  id: string;
+  kind: "self_referral_ring" | "split_order_gaming" | "partial_refund_clawback" | "vip_goodwill_waiver";
+  title: string;
+  title_zh: string;
+  subtitle: string;
+  subtitle_zh: string;
+  user_id: string;
+  order_id: string;
+  campaign_id: string;
+  amount_cents: number;
+  recoverable_cents: number;
+  deficit_cents: number;
+  risk_score: number;
+  status: "open" | "frozen" | "clawed_back" | "waived";
+  evidence: string[];
+}
 
 interface ReconciliationCheck {
   name: string;

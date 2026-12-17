@@ -27,14 +27,17 @@ class TestWebBundle(unittest.TestCase):
         self.assertNotIn("http://cdn.", html)
         self.assertNotIn("fonts.googleapis.com", html)
 
-        # Verify strict MECE 4-layer tabs, Embed Kernel modal, and ZH/EN bilingual controls
-        for tab in ("facts", "decisions", "exceptions", "measurement"):
+        # Verify all 6 console tabs, inspector drawer, Embed Kernel modal, and ZH/EN controls
+        for tab in ("overview", "accounts", "journal", "campaigns", "clawbacks", "reconciliation"):
             self.assertIn(f'data-tab="{tab}"', html)
         self.assertIn('data-lang="zh"', html)
         self.assertIn('data-lang="en"', html)
         self.assertIn('id="embedKernelModal"', html)
-        self.assertNotIn("Seed 20261214", html.split("<script>")[0])
-        self.assertNotIn("Zero external CDN", html.split("<script>")[0])
+        self.assertIn('id="journalDrawerBackdrop"', html)
+
+        static_head = html.split("<script>")[0]
+        for forbidden in ("Seed 20261214", "Zero external CDN", "S-GRADE", "NumberCategory: FACT", "Decision Envelope"):
+            self.assertNotIn(forbidden, static_head)
 
         # Verify embedded bundle JSON matches docs/demo_bundle.json
         bundle = json.loads(json_path.read_text(encoding="utf-8"))
@@ -53,9 +56,9 @@ class TestWebBundle(unittest.TestCase):
                 proc = subprocess.run([node_bin, "--check", tmp.name], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
 
-    def test_v1_1_screenshots_exist(self) -> None:
+    def test_v1_3_screenshots_exist(self) -> None:
         shots_dir = ROOT / "docs" / "screenshots"
-        for name in ("hero", "hero-zh", "adversarial-simulator", "measurement-layer"):
+        for name in ("hero", "hero-zh", "journal-inspector", "campaigns-calculator", "reconciliation"):
             self.assertTrue((shots_dir / f"{name}.png").exists(), f"Missing {name}.png")
             self.assertTrue((shots_dir / f"{name}.webp").exists(), f"Missing {name}.webp")
 

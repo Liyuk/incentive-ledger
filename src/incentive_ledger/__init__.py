@@ -56,7 +56,10 @@ from .models import (
 from .proposals import MCP_TOOL_CATALOG, ProposalSurface
 from .risk import RiskEngine
 
+__version__ = "1.3.0"
+
 __all__ = [
+    "__version__",
     "AttributionBinding",
     "AttributionGate",
     "AttributionMode",

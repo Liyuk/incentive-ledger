@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve docs/ locally, run Playwright MECE 4-layer & ZH/EN smoke checks, capture 1440x900 PNGs, and convert to WebP."""
+"""Serve docs/ locally, run Playwright E2E checks across all 6 fintech console tabs + ZH/EN, capture 1440x900 PNGs, and convert to WebP."""
 
 from __future__ import annotations
 
@@ -15,6 +15,20 @@ from playwright.sync_api import sync_playwright
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DOCS_DIR = PROJECT_ROOT / "docs"
 SCREENSHOTS_DIR = DOCS_DIR / "screenshots"
+
+FORBIDDEN_TERMS = (
+    "S 级",
+    "S-GRADE",
+    "M-GRADE",
+    "NumberCategory: FACT",
+    "NumberCategory: DECISION",
+    "NumberCategory: MEASUREMENT",
+    "Decision Envelope",
+    "Interactive Accounting Whitepaper",
+    "交互式会计白皮书",
+    "Seed 20261214",
+    "Zero external CDN",
+)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -40,28 +54,82 @@ def main() -> None:
             page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
             page.on("console", lambda msg: errors.append(f"console.error: {msg.text}") if msg.type == "error" else None)
 
-            # 1. Hero EN: Tab 1 · Fact Layer (?tab=facts&lang=en)
-            page.goto(f"{base_url}?tab=facts&lang=en", wait_until="networkidle")
+            # 1. Overview EN (?tab=overview&lang=en)
+            page.goto(f"{base_url}?tab=overview&lang=en", wait_until="networkidle")
             page.wait_for_selector("#headerProofPill")
             proof_text = page.inner_text("#headerProofPill")
-            assert "$0.00 Ledger Drift" in proof_text, f"Unexpected EN proof text: {proof_text}"
-            header_text = page.inner_text("header")
-            banner_text = page.inner_text(".banner")
-            for forbidden in ("Seed 20261214", "Zero external CDN"):
-                assert forbidden not in header_text and forbidden not in banner_text, f"Forbidden chrome found: {forbidden}"
-            assert "Interactive Accounting Whitepaper" in header_text
-            # Verify single-row desktop header controls
-            title_box = page.locator("#headerTitle").bounding_box()
-            controls_box = page.locator(".header-controls").bounding_box()
-            assert title_box and controls_box
-            assert abs(title_box["y"] - controls_box["y"]) < 24, f"Header wrapped onto multiple rows: {title_box} vs {controls_box}"
+            assert "Balanced · $0.00 Diff" in proof_text, f"Unexpected EN proof text: {proof_text}"
 
-            tab_body = page.inner_text("#tabContent")
-            assert "S-GRADE FACT LAYER" in tab_body
-            assert "Treatment Cohort" not in tab_body, "Probabilistic M-grade chart leaked into Fact Layer"
+            # Single-row topbar verification
+            title_box = page.locator("#pageTitle").bounding_box()
+            controls_box = page.locator(".topbar-controls").bounding_box()
+            assert title_box and controls_box
+            assert abs(title_box["y"] - controls_box["y"]) < 24, f"Topbar wrapped: {title_box} vs {controls_box}"
+
+            full_text = page.inner_text("body")
+            for term in FORBIDDEN_TERMS:
+                assert term not in full_text, f"Forbidden jargon found in UI: {term}"
+
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero.png"), full_page=False)
 
-            # Verify Embed Kernel / CLI Verify modal opens, copies, and closes cleanly
+            # Interactive Quick Action: + Issue $20 Credit
+            page.click("#qaIssueCreditBtn")
+            page.wait_for_timeout(120)
+            toast_text = page.inner_text("#tabContent")
+            assert "Issued $20.00 to user_alice" in toast_text, f"Quick action toast missing: {toast_text}"
+            assert "Balanced · $0.00 Diff" in page.inner_text("#headerProofPill")
+
+            # Also test Checkout $89 Order
+            page.click("#qaCheckoutBtn")
+            page.wait_for_timeout(120)
+            assert "Balanced · $0.00 Diff" in page.inner_text("#headerProofPill")
+
+            # 2. Chart of Accounts (?tab=accounts&lang=en)
+            page.click('.nav-item[data-tab="accounts"]')
+            page.wait_for_timeout(100)
+            acct_text = page.inner_text("#tabContent")
+            assert "LIABILITY · User Credit Wallet" in acct_text
+            assert "EXPENSE · Promo Subsidy" in acct_text
+            assert "ASSET · Platform Funding Pool" in acct_text
+            assert "REVENUE · Settled Orders" in acct_text
+
+            # 3. Journal Entries + Right-Side Inspector Drawer (?tab=journal&lang=en)
+            page.click('.nav-item[data-tab="journal"]')
+            page.wait_for_selector("tr[data-journal-row]")
+            page.locator("tr[data-journal-row]").first.click()
+            page.wait_for_selector("#journalDrawerBackdrop.open")
+            drawer_text = page.inner_text("#journalDrawerBody")
+            assert "Σ Debit == Σ Credit ($0.00)" in drawer_text
+            assert "idempotency_key" in drawer_text
+            assert "correlation_id" in drawer_text
+            page.screenshot(path=str(SCREENSHOTS_DIR / "journal-inspector.png"), full_page=False)
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(100)
+            assert not page.locator("#journalDrawerBackdrop.open").count()
+
+            # 4. Campaigns & Simulator (?tab=campaigns&lang=en)
+            page.click('.nav-item[data-tab="campaigns"]')
+            page.wait_for_selector("#calcSubtotalRange")
+            camp_text = page.inner_text("#tabContent")
+            assert "Live Checkout Promo Calculator" in camp_text
+            assert "welcome_20" in camp_text
+            page.screenshot(path=str(SCREENSHOTS_DIR / "campaigns-calculator.png"), full_page=False)
+
+            # 5. Clawbacks & Risk (?tab=clawbacks&lang=en)
+            page.click('.nav-item[data-tab="clawbacks"]')
+            page.wait_for_selector("button[data-scn-action]")
+            page.locator('button[data-scn-action="freeze"]').first.click()
+            page.wait_for_timeout(120)
+            assert "Balanced · $0.00 Diff" in page.inner_text("#headerProofPill")
+
+            # 6. Reconciliation + Embed Kernel Modal (?tab=reconciliation&lang=en)
+            page.click('.nav-item[data-tab="reconciliation"]')
+            page.wait_for_selector("#exportCsvBtn")
+            recon_text = page.inner_text("#tabContent")
+            assert "Assets + Expenses" in recon_text and "BALANCED · DIFF $0.00" in recon_text
+            page.screenshot(path=str(SCREENSHOTS_DIR / "reconciliation.png"), full_page=False)
+
+            # Embed Kernel Modal check
             page.click("#embedKernelBtn")
             page.wait_for_selector("#embedKernelModal.open")
             cli_text = page.inner_text("#cliSnippetPre")
@@ -73,60 +141,18 @@ def main() -> None:
             page.wait_for_timeout(80)
             assert not page.locator("#embedKernelModal.open").count()
 
-            # Verify FIFO lot projection sub-view in Fact Layer
-            page.click('button[data-fact-view="entitlements"]')
-            page.wait_for_selector('button[data-fifo-user="u_points_fifo"]')
-            page.click('button[data-fifo-user="u_points_fifo"]')
-            page.wait_for_timeout(100)
-            eq_text = page.inner_text("#tabContent")
-            assert "expired (200)" in eq_text and "available (3,000)" in eq_text, f"Unexpected FIFO eq: {eq_text}"
-
-            # 2. Hero ZH: Tab 1 · Fact Layer (?tab=facts&lang=zh)
-            page.goto(f"{base_url}?tab=facts&lang=zh", wait_until="networkidle")
+            # 7. Overview ZH (?tab=overview&lang=zh)
+            page.goto(f"{base_url}?tab=overview&lang=zh", wait_until="networkidle")
             page.wait_for_selector("#headerProofPill")
             proof_zh = page.inner_text("#headerProofPill")
-            assert "$0.00 账目漂移" in proof_zh, f"Unexpected ZH proof text: {proof_zh}"
-            header_zh = page.inner_text("header")
-            banner_zh = page.inner_text(".banner")
-            for forbidden in ("种子 20261214", "零外部 CDN"):
-                assert forbidden not in header_zh and forbidden not in banner_zh, f"Forbidden ZH chrome found: {forbidden}"
-            nav_text = page.inner_text("nav.tabs")
-            assert "1. 事实账本层" in nav_text and "4. 经营度量层" in nav_text, f"Unexpected ZH nav: {nav_text}"
+            assert "借贷平衡 · $0.00 差额" in proof_zh, f"Unexpected ZH proof text: {proof_zh}"
+            nav_zh = page.inner_text(".sidebar-nav")
+            for label in ("账本总览", "账户科目表", "复式流水", "活动与算价", "风控与追回", "对账校验"):
+                assert label in nav_zh, f"Missing ZH nav item: {label}"
+            body_zh = page.inner_text("body")
+            for term in FORBIDDEN_TERMS:
+                assert term not in body_zh, f"Forbidden jargon found in ZH UI: {term}"
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero-zh.png"), full_page=False)
-
-            # 3. Tab 2 · Decision Layer (?tab=decisions&lang=en)
-            page.goto(f"{base_url}?tab=decisions&lang=en", wait_until="networkidle")
-            page.wait_for_selector("#riskExpSlider")
-            dec_text = page.inner_text("#tabContent")
-            assert "DECISION LAYER" in dec_text and "LastClickPlugin" in dec_text
-
-            # 4. Tab 3 · Exception & Clawback Layer (?tab=exceptions)
-            page.goto(f"{base_url}?tab=exceptions&lang=en", wait_until="networkidle")
-            page.wait_for_selector("#injClawbackBtn")
-            page.click("#injClawbackBtn")
-            page.wait_for_timeout(100)
-            page.click("#injRingBtn")
-            page.wait_for_timeout(100)
-            page.click("#injLateBtn")
-            page.wait_for_timeout(150)
-
-            proof_after = page.inner_text("#headerProofPill")
-            assert "$0.00 Ledger Drift" in proof_after, f"Drift broke after injections: {proof_after}"
-            page.screenshot(path=str(SCREENSHOTS_DIR / "adversarial-simulator.png"), full_page=False)
-
-            # Verify Four-Eyes proposal approval in Exception & Clawback Layer
-            page.wait_for_selector("button[data-approve-prop]")
-            page.click("button[data-approve-prop]")
-            page.wait_for_timeout(150)
-            proof_gov = page.inner_text("#headerProofPill")
-            assert "$0.00 Ledger Drift" in proof_gov, f"Drift broke after proposal approval: {proof_gov}"
-
-            # 5. Tab 4 · Measurement Layer (?tab=measurement)
-            page.goto(f"{base_url}?tab=measurement&lang=en", wait_until="networkidle")
-            page.wait_for_selector("#optBudgetSlider")
-            meas_text = page.inner_text("#tabContent")
-            assert "M-GRADE READ-ONLY BOUNDARY" in meas_text and "ROI Waterfall" in meas_text
-            page.screenshot(path=str(SCREENSHOTS_DIR / "measurement-layer.png"), full_page=False)
 
             browser.close()
 
@@ -136,7 +162,7 @@ def main() -> None:
         raise RuntimeError(f"Browser console/page errors detected: {errors}")
 
     # Convert PNGs to WebP via cwebp -q 85
-    for name in ["hero", "hero-zh", "adversarial-simulator", "measurement-layer"]:
+    for name in ["hero", "hero-zh", "journal-inspector", "campaigns-calculator", "reconciliation"]:
         png = SCREENSHOTS_DIR / f"{name}.png"
         webp = SCREENSHOTS_DIR / f"{name}.webp"
         subprocess.run(["cwebp", "-q", "85", str(png), "-o", str(webp)], check=True)
