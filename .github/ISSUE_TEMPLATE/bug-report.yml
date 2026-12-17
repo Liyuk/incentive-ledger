@@ -1,0 +1,33 @@
+name: Bug Report
+description: Report a bug in the Python kernel, CLI, TypeScript whitepaper UI, or build scripts.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Python Kernel (`src/incentive_ledger/`)
+        - CLI (`python3 -m incentive_ledger`)
+        - Interactive Accounting Whitepaper (`web/` / `docs/index.html`)
+        - Packaging / Build Scripts
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      description: Commands, URL query params (e.g. `?tab=exceptions&lang=zh`), or minimal Python snippet.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output / Console Errors
+      render: text
+  - type: input
+    id: env
+    attributes:
+      label: Environment (Python / Node / Browser)
+      placeholder: "Python 3.12, Node 24, Chromium"

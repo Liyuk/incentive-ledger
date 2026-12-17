@@ -1,0 +1,45 @@
+name: Ledger Invariant / Reconciliation Case
+description: Report a conservation drift, FIFO lot mismatch, clawback deficit edge case, or tri-timestamp quarantine anomaly.
+title: "[Invariant]: "
+labels: ["invariant", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to report a ledger conservation violation, FIFO lot projection discrepancy, partial-refund clawback edge case, or tri-timestamp attribution conflict.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Ledger / Layer
+      options:
+        - Fact Layer (CashSettlementFact / EntitlementLedger / BudgetLedger / PriceSnapshot)
+        - Decision Layer (AttributionGate / Exclusivity / RiskEngine)
+        - Exception & Clawback Layer (Tri-Timestamp Quarantine / Proportional Clawback / Four-Eyes Queue)
+        - Measurement Layer (M-Grade Read-Only Boundary / ROI / Optimizer)
+    validations:
+      required: true
+  - type: textarea
+    id: clocks
+    attributes:
+      label: Event Sequence & Tri-Timestamp Context
+      description: Provide the sequence of InboundEvent inputs, including occurred_at, received_at, and decided_at.
+      placeholder: |
+        - occurred_at: 2026-12-01T10:00:00Z
+        - received_at: 2026-12-05T22:00:00Z
+        - CampaignVersion / rule_version:
+    validations:
+      required: true
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected Conservation vs. Actual Ledger State
+      description: Paste the output of `PYTHONPATH=src python3 -m incentive_ledger verify` or `verify_reconciliation().to_dict()`.
+    validations:
+      required: true
+  - type: input
+    id: python-version
+    attributes:
+      label: Python Version
+      placeholder: "3.12.x"
+    validations:
+      required: true

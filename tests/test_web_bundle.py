@@ -27,11 +27,14 @@ class TestWebBundle(unittest.TestCase):
         self.assertNotIn("http://cdn.", html)
         self.assertNotIn("fonts.googleapis.com", html)
 
-        # Verify strict MECE 4-layer tabs and ZH/EN bilingual controls
+        # Verify strict MECE 4-layer tabs, Embed Kernel modal, and ZH/EN bilingual controls
         for tab in ("facts", "decisions", "exceptions", "measurement"):
             self.assertIn(f'data-tab="{tab}"', html)
         self.assertIn('data-lang="zh"', html)
         self.assertIn('data-lang="en"', html)
+        self.assertIn('id="embedKernelModal"', html)
+        self.assertNotIn("Seed 20261214", html.split("<script>")[0])
+        self.assertNotIn("Zero external CDN", html.split("<script>")[0])
 
         # Verify embedded bundle JSON matches docs/demo_bundle.json
         bundle = json.loads(json_path.read_text(encoding="utf-8"))

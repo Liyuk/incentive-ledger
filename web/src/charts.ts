@@ -47,8 +47,8 @@ namespace ILCharts {
         return `
           <g>
             <title>${ILUI.esc(item.label)}: ${ILI18n.pick("Treatment", "实验组")} ${item.treatmentPct.toFixed(1)}% vs ${ILI18n.pick("Control", "对照组")} ${item.controlPct.toFixed(1)}% (+${lift}pp)</title>
-            <rect x="${(cx - barW - 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${barW.toFixed(1)}" height="${hT.toFixed(1)}" rx="3" fill="var(--primary)" />
-            <rect x="${(cx + 2).toFixed(1)}" y="${yC.toFixed(1)}" width="${barW.toFixed(1)}" height="${hC.toFixed(1)}" rx="3" fill="#94a3b8" />
+            <rect x="${(cx - barW - 2).toFixed(1)}" y="${yT.toFixed(1)}" width="${barW.toFixed(1)}" height="${hT.toFixed(1)}" rx="2" fill="var(--primary)" />
+            <rect x="${(cx + 2).toFixed(1)}" y="${yC.toFixed(1)}" width="${barW.toFixed(1)}" height="${hC.toFixed(1)}" rx="2" fill="#8C8A80" />
             <text x="${(cx - barW / 2 - 2).toFixed(1)}" y="${(yT - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--primary)">${item.treatmentPct.toFixed(1)}%</text>
             <text x="${(cx + barW / 2 + 2).toFixed(1)}" y="${(yC - 5).toFixed(1)}" text-anchor="middle" font-size="10" fill="var(--muted)">${item.controlPct.toFixed(1)}%</text>
             <text x="${cx.toFixed(1)}" y="${h - 24}" text-anchor="middle" font-size="9.5" font-weight="600" fill="var(--text)">${ILUI.esc(item.label)}</text>
@@ -61,7 +61,7 @@ namespace ILCharts {
       <g>
         <rect x="${padL}" y="6" width="10" height="10" rx="2" fill="var(--primary)" />
         <text x="${padL + 15}" y="15" font-size="11" fill="var(--text)" font-weight="600">${ILUI.esc(ILI18n.pick("Treatment Cohort", "实验组 (Treatment)"))}</text>
-        <rect x="${padL + 160}" y="6" width="10" height="10" rx="2" fill="#94a3b8" />
+        <rect x="${padL + 160}" y="6" width="10" height="10" rx="2" fill="#8C8A80" />
         <text x="${padL + 175}" y="15" font-size="11" fill="var(--muted)" font-weight="600">${ILUI.esc(ILI18n.pick("Control Holdout", "对照保留组 (Control)"))}</text>
       </g>
       ${gridLines.join("")}
@@ -112,7 +112,7 @@ namespace ILCharts {
         start: s3,
         end: s2,
         delta: -channelCostCents,
-        color: "#fb923c",
+        color: "#B45309",
       },
       {
         label: ILI18n.pick("- Fraud/Ops", "- 风险与运营"),

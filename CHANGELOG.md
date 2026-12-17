@@ -2,6 +2,21 @@
 
 All notable changes to `incentive-ledger` will be documented in this file.
 
+## [1.2.0] - 2026-12-17
+
+### Changed
+- **Visual Identity De-Homogenization — Swiss Double-Entry Archival Bookkeeping (`web/styles.css`, `web/themes.css`, `web/src/charts.ts`, `web/src/tabs/facts.ts`)**:
+  - Replaced generic SaaS blue styling with warm archival ledger paper (`#F8F7F2`), deep forest-green masthead & balance bar (`#14362B`), crisp burgundy clawback/debit accents (`#991B1B`), sage-emerald verified accents (`#065F46`), ruled hairline double-entry accounting tables, and serif ledger headings paired with tabular monospace numbers.
+  - Preserved theme switcher (`Swiss Archival Bookkeeping (Default)`, `Linear Dark`, `FT Retro Ledger`, `E-Ink Monochrome`) and full `中文 / EN` bilingual parity (`?lang=zh|en`) inside a clean single-row responsive header.
+  - Removed developer/demo chrome noise (`Seed 20261214`, `种子 20261214`, `Zero external CDN`, `零外部 CDN`) from visible header and balance bar copy.
+- **Interactive Accounting Whitepaper + Embeddable Kernel Framing (`web/src/app.ts`, `scripts/build_demo.py`)**:
+  - Reframed the standalone web surface as both an **Interactive Accounting Whitepaper** and an **Embeddable Zero-Dependency Python Double-Entry Kernel**.
+  - Added the **Embed Kernel / CLI Verify** modal (`#embedKernelModal`) with 1-click copy buttons for `PYTHONPATH=src python3 -m incentive_ledger verify` and a verified zero-dependency Python `IncentiveKernel` API integration snippet.
+- **Open-Source Packaging & Repository Governance (`pyproject.toml`, `package.json`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/`)**:
+  - Bumped `pyproject.toml`, `package.json`, and `package-lock.json` to `1.2.0`; added `[project.urls]`, PyPI `classifiers`, and `keywords` to `pyproject.toml`.
+  - Added `CONTRIBUTING.md`, `SECURITY.md`, and structured GitHub issue templates (`ledger-invariant-case.yml`, `bug-report.yml`, `config.yml`).
+  - Re-verified all 4 tabs and modal interactions in headless Chromium with zero console/page errors and refreshed 1440×900 PNG/WebP screenshots (`cwebp -q 85`).
+
 ## [1.1.0] - 2026-12-14
 
 ### Changed

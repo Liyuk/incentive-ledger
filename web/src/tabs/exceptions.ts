@@ -66,7 +66,7 @@ namespace ILTabExceptions {
                 : ILI18n.pick("DRIFT DETECTED", "检测到漂移"),
               recon.passed ? "green" : "red"
             )}
-            <button id="simResetBtn" class="action-btn secondary">↺ ${ILUI.esc(ILI18n.pick("Reset Sandbox", "重置沙盒"))}</button>
+            <button id="simResetBtn" class="action-btn secondary">↺ ${ILUI.esc(ILI18n.pick("Reset State", "重置演练"))}</button>
           </div>
         </div>
 
@@ -284,7 +284,7 @@ namespace ILTabExceptions {
             <input id="govApproverInput" type="text" value="${ILUI.esc(approverInput)}" />
           </div>
         </div>
-        ${proposalFeedback ? `<div class="banner" style="margin-bottom:12px;"><span>${ILUI.esc(proposalFeedback)}</span></div>` : ""}
+        ${proposalFeedback ? `<div class="banner inline-notice" style="margin-bottom:12px;"><span>${ILUI.esc(proposalFeedback)}</span></div>` : ""}
         <div class="table-wrap">
           <table>
             <thead>

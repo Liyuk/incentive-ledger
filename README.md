@@ -5,9 +5,9 @@
 [![Python 3.12 Stdlib](https://img.shields.io/badge/Python-3.12%20Zero--Dep-3776ab.svg)](./pyproject.toml)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-Strict%20Zero--CDN-3178c6.svg)](./tsconfig.json)
 
-**Auditable growth & incentive boundary kernel organized as a strict MECE 4-layer architecture:** deterministic S-grade Fact Layer (`CashSettlementFact`, `EntitlementLedger`, `BudgetLedger`, `PriceSnapshot`), forward Decision Layer (pluggable attribution, stacking exclusivity, explainable risk), Exception & Clawback Layer (tri-timestamp quarantine, proportional partial-refund clawbacks, four-eyes `PENDING_APPROVAL` queue, live adversarial injector), and strictly isolated read-only M-grade Measurement Layer — with full **`中文 / EN` bilingual UI** (`?lang=zh|en`) and **`$0.00` ledger conservation**.
+**An Interactive Accounting Whitepaper & Embeddable Zero-Dependency Python Double-Entry Kernel organized as a strict MECE 4-layer architecture:** deterministic S-grade Fact Layer (`CashSettlementFact`, `EntitlementLedger`, `BudgetLedger`, `PriceSnapshot`), forward Decision Layer (pluggable attribution, stacking exclusivity, explainable risk), Exception & Clawback Layer (tri-timestamp quarantine, proportional partial-refund clawbacks, four-eyes `PENDING_APPROVAL` queue, live adversarial injector), and strictly isolated read-only M-grade Measurement Layer — rendered in a **Swiss Double-Entry Archival Bookkeeping** workbench with full **`中文 / EN` bilingual UI** (`?lang=zh|en`) and **`$0.00` ledger conservation**.
 
-**[Live Interactive Demo (GitHub Pages)](https://liyuk.github.io/incentive-ledger/)** · **[中文交互演示 (?lang=zh)](https://liyuk.github.io/incentive-ledger/?lang=zh)** · **[中文文档](./README.zh-CN.md)** · **[Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md)** · **[v1.1.0 Release](https://github.com/Liyuk/incentive-ledger/releases/tag/v1.1.0)**
+**[Interactive Accounting Whitepaper (EN)](https://liyuk.github.io/incentive-ledger/)** · **[中文交互式白皮书 (?lang=zh)](https://liyuk.github.io/incentive-ledger/?lang=zh)** · **[中文文档](./README.zh-CN.md)** · **[Competitive Landscape](./docs/COMPETITIVE_LANDSCAPE.md)** · **[v1.2.0 Release](https://github.com/Liyuk/incentive-ledger/releases/tag/v1.2.0)**
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ![Incentive Ledger Fact Layer (EN)](docs/screenshots/hero.png)
 
-*Full native `中文 / EN` toggle (`?lang=zh|en`) across all 4 MECE tabs, headers, KPI cards, conservation checks, journal columns, and SVG charts:*
+*Full native `中文 / EN` toggle (`?lang=zh|en`) across all 4 MECE tabs, headers, KPI cards, conservation checks, journal columns, Embed Kernel modal, and SVG charts:*
 
 ![Incentive Ledger Fact Layer (ZH)](docs/screenshots/hero-zh.png)
 
@@ -58,7 +58,56 @@ Promotion and referral infrastructure breaks when treated as a "campaign admin p
 
 ---
 
-## Deterministic 30-Day Simulation (`Seed = 20261214`)
+## Embeddable Zero-Dependency Python Kernel
+
+Use the **Embed Kernel / CLI Verify** modal directly inside the [online whitepaper](https://liyuk.github.io/incentive-ledger/), or copy the Python `>=3.12` stdlib snippet below (zero `pip` runtime dependencies):
+
+```python
+from incentive_ledger import (
+    AttributionMode, CampaignStatus, CampaignVersion,
+    EntitlementBucket, InboundEvent, IncentiveKernel, to_cents,
+)
+
+kernel = IncentiveKernel()
+kernel.register_campaign(
+    CampaignVersion(
+        campaign_id="CMP-WELCOME",
+        rule_version="v1",
+        name="Welcome Points",
+        effective_from="2026-12-01T00:00:00Z",
+        effective_until="2026-12-31T23:59:59Z",
+        status=CampaignStatus.RUNNING,
+        exclusivity_group="welcome",
+        attribution_mode=AttributionMode.DIRECT_ORDER,
+        benefit_type=EntitlementBucket.POINTS,
+        budget_pool_id="POOL-WELCOME",
+        reward_amount=2,
+        cents_per_unit=1,
+        min_order_cents=to_cents("50.00"),
+        per_order_cap_cents=to_cents("100.00"),
+    ),
+    initial_budget_cents=to_cents("5000.00"),
+)
+
+kernel.process_event(InboundEvent(
+    external_event_id="evt_pay_001",
+    event_type="payment_settled",
+    user_id="usr_101",
+    order_id="ord_101",
+    campaign_id="CMP-WELCOME",
+    gross_cents=to_cents("120.00"),
+    fee_cents=to_cents("3.50"),
+    occurred_at="2026-12-10T10:00:00Z",
+    received_at="2026-12-10T10:00:02Z",
+    schema_version="2026-12",
+))
+report = kernel.verify_reconciliation()
+assert report.passed and report.drift_cents == 0
+```
+
+---
+
+## Deterministic 30-Day Simulation (6 Scenarios)
 
 - **402 events · 226 CashFacts · 185 Grants/Lots · 601 PriceSnapshots · 8 ReconciliationDiffs · `$0.00` drift** across 6 scenarios:
   - `CMP-REFERRAL-CASHBACK`: Tiered referral cashback, duplicate webhook suppression, and paid-search re-attribution quarantine.
@@ -73,7 +122,7 @@ Promotion and referral infrastructure breaks when treated as a "campaign admin p
 
 ## Quickstart
 
-Zero Python `pip` dependencies (Python `>=3.12` stdlib only); Node `24` + single `typescript` devDependency for the browser sandbox.
+Zero Python `pip` dependencies (Python `>=3.12` stdlib only); Node `24` + single `typescript` devDependency for the standalone browser whitepaper.
 
 ```bash
 git clone https://github.com/Liyuk/incentive-ledger.git
@@ -109,7 +158,7 @@ Full verified 2026-12 matrix lives in [`docs/COMPETITIVE_LANDSCAPE.md`](./docs/C
 | **TigerBeetle / Formance / Blnk** | High-TPS / Numscript financial ledgers | Generic compensating transfers | Financial accounts only (no promo rules) | No attribution windows or rule versions | No marketing risk or unit economics |
 | **OfferKit** | MIT TS agent-first promo engine | Explicitly omitted (*no rollback endpoint*) | Balance ledger only | Basic referrals | No counterfactual ROI |
 | **Medusa / Saleor** | Headless commerce frameworks | Tied to framework checkout/order flows | Coupled to commerce ORM models | No cross-system quarantine diff queue | No incremental lift model |
-| **`incentive-ledger` (MIT)** | **Python 3.12 boundary kernel + TS MECE sandbox** | **Proportional clawbacks + `clawback_deficit` diffs** | **Cash / Entitlement / Budget / PriceSnapshot (`$0.00` drift)** | **3 clocks + immutable bindings + quarantine** | **`treatment - control` P&L + ROI waterfall** |
+| **`incentive-ledger` (MIT)** | **Embeddable Python 3.12 kernel + TS accounting whitepaper** | **Proportional clawbacks + `clawback_deficit` diffs** | **Cash / Entitlement / Budget / PriceSnapshot (`$0.00` drift)** | **3 clocks + immutable bindings + quarantine** | **`treatment - control` P&L + ROI waterfall** |
 
 ### Who Should NOT Use This
 
@@ -119,6 +168,11 @@ Full verified 2026-12 matrix lives in [`docs/COMPETITIVE_LANDSCAPE.md`](./docs/C
 - **Need metered usage invoicing and subscription dunning?** Use **Lago**, **Kill Bill**, or **Stigg**.
 
 ---
+
+## Contributing & Security
+
+- Read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for invariants, local verification gates, and PR expectations.
+- Report accounting-bypass or security issues privately per [`SECURITY.md`](./SECURITY.md).
 
 ## License
 

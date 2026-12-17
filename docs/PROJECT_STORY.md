@@ -117,9 +117,9 @@ flowchart LR
 
 ## 目前的状态与边界限制
 
-项目目前为 `v1.1.0`（`active` 状态），Python 单元测试与集成测试、`tsc --noEmit` 严格类型检查、`node --check` 内联脚本检查，以及 headless Chromium 四层 MECE 页签 + 中英双语交互与四张 1440×900 截图检查均已通过。
+项目目前为 `v1.2.0`（`active` 状态）。相比早期的通用后台看板外观，`v1.2.0` 将浏览器端正式定位为**交互式会计白皮书 + 可嵌入零依赖 Python 复式核算内核**：界面采用瑞士复式档案账簿（Swiss Double-Entry Archival Bookkeeping）视觉规范——暖色档案账页底（`#F8F7F2`）、深森绿页眉与对账横栏（`#14362B`）、绛红追回借方标识（`#991B1B`）、鼠尾草绿守恒校验标识（`#065F46`）、带细线分割的双录会计表格，以及衬线标题搭配等宽对齐数字；同时内置一键复制的 **Embed Kernel / CLI Verify** 弹窗，让工程团队可以直接复制 `PYTHONPATH=src python3 -m incentive_ledger verify` 与 `IncentiveKernel` 嵌入代码。Python 单元测试与集成测试、`tsc --noEmit` 严格类型检查、`node --check` 内联脚本检查，以及 headless Chromium 四层 MECE 页签 + 中英双语交互 + 弹窗复制与四张 1440×900 截图检查均已通过。
 
-但这个版本目前刻意保持为“内存事件引擎 + 静态交互沙盒”，仍有几项实际的工程限制：第一，当前存储停留在进程内结构与 JSON 快照导出，尚未内置 PostgreSQL 行锁适配器或分布式事务表迁移脚本；第二，多用户并发抢同一预算池时的行级锁排队目前在单进程语义下验证，跨进程并发需要接入持久化数据库唯一键与行锁；第三，浏览器侧 `web/src/engine.ts` 是为沙盒对抗演示准备的同步镜像，生产使用仍应以 Python 内核和 `verify_reconciliation()` 为单一真相来源。
+但这个版本目前刻意保持为“内存事件引擎 + 静态交互白皮书”，仍有几项实际的工程限制：第一，当前存储停留在进程内结构与 JSON 快照导出，尚未内置 PostgreSQL 行锁适配器或分布式事务表迁移脚本；第二，多用户并发抢同一预算池时的行级锁排队目前在单进程语义下验证，跨进程并发需要接入持久化数据库唯一键与行锁；第三，浏览器侧 `web/src/engine.ts` 是为白皮书对抗演示准备的同步镜像，生产使用仍应以 Python 内核和 `verify_reconciliation()` 为单一真相来源。
 
 最后把边界说清楚，以下事情 `incentive-ledger` 刻意不做：
 

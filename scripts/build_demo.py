@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build deterministic 6-campaign simulation bundle and compile standalone zero-CDN docs/index.html."""
+"""Build deterministic 6-campaign simulation bundle and compile standalone docs/index.html."""
 
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Incentive Ledger · Four-Layer MECE Growth &amp; Boundary Kernel</title>
+<title>Incentive Ledger · Interactive Accounting Whitepaper &amp; Embeddable Kernel</title>
 <style>
 {styles_css}
 {themes_css}
@@ -85,23 +85,24 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 <header>
   <div class="header-top">
     <div class="header-title">
-      <h1 id="headerTitle">⚖️ Incentive Ledger Sandbox</h1>
-      <p id="headerSubtitle">30-Day Boundary Kernel Simulation (2026.11.15–12.14 · {event_count} Events · {grant_count} Grants · 6 Campaigns · Seed {seed})</p>
+      <h1 id="headerTitle">⚖️ Incentive Ledger</h1>
+      <p id="headerSubtitle">Interactive Accounting Whitepaper · Embeddable Python Double-Entry Kernel ({event_count} Events · {grant_count} Grants · 6 Campaigns)</p>
     </div>
     <div class="header-controls">
       <div id="headerProofPill" class="proof-pill">✅ $0.00 Ledger Drift</div>
       <button type="button" id="headerDiffsPill" class="diffs-pill">📋 {open_diffs} Open Diffs ({diff_count} total)</button>
-      <button type="button" id="headerResetBtn" class="header-btn" title="Reset simulator mutations">↺ Reset</button>
+      <button type="button" id="embedKernelBtn" class="header-btn embed-cta" title="Copy CLI verification command &amp; embeddable Python API snippet">&lt;/&gt; Embed Kernel</button>
+      <button type="button" id="headerResetBtn" class="header-btn" title="Reset interactive ledger mutations">↺ Reset</button>
       <div class="lang-switch" role="group" aria-label="Language Switcher">
         <button type="button" class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
         <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
       </div>
       <div class="appearance-wrap">
-        <button type="button" id="appearanceBtn" class="header-btn" aria-expanded="false" aria-haspopup="true">🎨 Appearance</button>
+        <button type="button" id="appearanceBtn" class="header-btn" aria-expanded="false" aria-haspopup="true">🎨 Theme</button>
         <div id="appearancePopover" class="appearance-popover">
-          <div id="appearancePopTitle" class="appearance-pop-title">Sandbox Theme</div>
-          <select id="themeSelect" class="appearance-select" aria-label="Select sandbox visual theme">
-            <option value="classic">Swiss Fintech Light (Default)</option>
+          <div id="appearancePopTitle" class="appearance-pop-title">Ledger Theme</div>
+          <select id="themeSelect" class="appearance-select" aria-label="Select ledger visual theme">
+            <option value="classic">Swiss Archival Bookkeeping (Default)</option>
             <option value="linear-dark">Linear Dark</option>
             <option value="ft-ledger">FT Retro Ledger</option>
             <option value="eink">E-Ink Monochrome</option>
@@ -119,11 +120,39 @@ def build_demo(seed: int = DEMO_SEED) -> tuple[Path, Path]:
 </header>
 <main>
   <div class="banner">
-    <span id="topBannerLeft"><strong>MECE 4-Layer Boundary Architecture:</strong> Fact / Decision / Exception &amp; Clawback / Measurement · Zero external CDN · Seed <span class="mono">{seed}</span></span>
-    <span id="topBannerRight" class="mono" style="color:var(--primary);font-weight:600;">4 Ledgers · Tri-Timestamp · Proportional Clawbacks</span>
+    <span id="topBannerLeft"><strong>Interactive Accounting Whitepaper &amp; Embeddable Kernel:</strong> MECE 4-Layer Boundary (Fact · Decision · Exception · Measurement)</span>
+    <div class="balance-bar-right">
+      <span id="topBannerRight" class="mono balance-bar-meta">Python 3.12 Stdlib · 4 Ledgers · Tri-Timestamp</span>
+      <button type="button" id="bannerEmbedBtn" class="banner-copy-trigger">Embed Kernel / CLI Verify</button>
+    </div>
   </div>
   <div id="tabContent"></div>
 </main>
+<div id="embedKernelModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="embedModalTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="embedModalTitle" class="modal-title">Embed Kernel / CLI Verify</h2>
+      <button type="button" id="closeEmbedModalBtn" class="modal-close">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <p id="embedModalLead" class="modal-lead">This interactive accounting whitepaper runs a browser mirror of the embeddable Python &gt;= 3.12 stdlib kernel (zero pip runtime dependencies). Verify conservation locally or embed IncentiveKernel directly in Python:</p>
+      <div class="snippet-card">
+        <div class="snippet-head">
+          <span id="cliSnippetLabel" class="snippet-label">1. CLI Verify &amp; Test Suite</span>
+          <button type="button" id="copyCliVerifyBtn" class="copy-btn" data-copied="false">Copy CLI Verify</button>
+        </div>
+        <pre id="cliSnippetPre" class="snippet-pre"></pre>
+      </div>
+      <div class="snippet-card">
+        <div class="snippet-head">
+          <span id="apiSnippetLabel" class="snippet-label">2. Embeddable Python Double-Entry Kernel API</span>
+          <button type="button" id="copyPyApiBtn" class="copy-btn" data-copied="false">Copy Python API</button>
+        </div>
+        <pre id="apiSnippetPre" class="snippet-pre"></pre>
+      </div>
+    </div>
+  </div>
+</div>
 <script>
 window.__INCENTIVE_LEDGER_BUNDLE__ = {_safe_json_for_script(bundle)};
 {js_bundle}
@@ -140,5 +169,5 @@ window.__INCENTIVE_LEDGER_BUNDLE__ = {_safe_json_for_script(bundle)};
 
 if __name__ == "__main__":
     idx_path, json_path = build_demo()
-    print(f"Built standalone sandbox: {idx_path} ({idx_path.stat().st_size:,} bytes)")
-    print(f"Exported bundle JSON:   {json_path} ({json_path.stat().st_size:,} bytes)")
+    print(f"Built standalone whitepaper & demo: {idx_path} ({idx_path.stat().st_size:,} bytes)")
+    print(f"Exported bundle JSON:              {json_path} ({json_path.stat().st_size:,} bytes)")

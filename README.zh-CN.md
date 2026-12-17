@@ -5,9 +5,9 @@
 [![Python 3.12 Stdlib](https://img.shields.io/badge/Python-3.12%20零依赖-3776ab.svg)](./pyproject.toml)
 [![TypeScript Strict](https://img.shields.io/badge/TypeScript-严格模式零CDN-3178c6.svg)](./tsconfig.json)
 
-**按严格四层 MECE 边界组织的增长与权益可审计内核：** 将 **事实账本层**（`CashSettlementFact`、`EntitlementLedger` FIFO、`BudgetLedger`、`PriceSnapshot`）、**决策规则层**（可插拔归因、叠加互斥与预算守卫、可解释风控）、**异常追回与对抗层**（三时间戳隔离队列、部分退款比例追回、四眼 `PENDING_APPROVAL` 审批队列、实时对抗注入器）与 **经营度量层**（M 级只读隔离边界、对照组因果利润、ROI 瀑布图与预算模拟器）彻底正交分离，原生支持 **`中文 / EN` 全量双语界面**（`?lang=zh|en`）与 **`$0.00` 四账本守恒校验**。
+**集交互式会计白皮书与可嵌入零依赖 Python 复式核算内核于一体，按严格四层 MECE 边界组织：** 将 **事实账本层**（`CashSettlementFact`、`EntitlementLedger` FIFO、`BudgetLedger`、`PriceSnapshot`）、**决策规则层**（可插拔归因、叠加互斥与预算守卫、可解释风控）、**异常追回与对抗层**（三时间戳隔离队列、部分退款比例追回、四眼 `PENDING_APPROVAL` 审批队列、实时对抗注入器）与 **经营度量层**（M 级只读隔离边界、对照组因果利润、ROI 瀑布图与预算模拟器）彻底正交分离。采用 **瑞士复式档案账簿（Swiss Double-Entry Archival Bookkeeping）** 视觉体系，原生支持 **`中文 / EN` 全量双语界面**（`?lang=zh|en`）与 **`$0.00` 四账本守恒校验**。
 
-**[在线体验交互式沙盒（中文版）](https://liyuk.github.io/incentive-ledger/?lang=zh)** · **[English Demo](https://liyuk.github.io/incentive-ledger/?lang=en)** · **[English README](./README.md)** · **[竞品全景与定位边界](./docs/COMPETITIVE_LANDSCAPE.md)** · **[v1.1.0 发布说明](https://github.com/Liyuk/incentive-ledger/releases/tag/v1.1.0)**
+**[在线浏览交互式白皮书（中文版）](https://liyuk.github.io/incentive-ledger/?lang=zh)** · **[English Whitepaper](https://liyuk.github.io/incentive-ledger/?lang=en)** · **[English README](./README.md)** · **[竞品全景与定位边界](./docs/COMPETITIVE_LANDSCAPE.md)** · **[v1.2.0 发布说明](https://github.com/Liyuk/incentive-ledger/releases/tag/v1.2.0)**
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
 
 ![Incentive Ledger 事实账本层总览（中文界面）](docs/screenshots/hero-zh.png)
 
-*点击顶部 `中文 / EN` 开关或传入 `?lang=en` 可瞬时切换全量英文审计工作台：*
+*点击顶部 `中文 / EN` 开关或传入 `?lang=en` 可瞬时切换全量英文审计工作台；点击 `</> 嵌入内核` 可一键复制 CLI 校验命令与 Python 嵌入示例：*
 
 ![Incentive Ledger Fact Layer (EN)](docs/screenshots/hero.png)
 
@@ -58,7 +58,56 @@ flowchart LR
 
 ---
 
-## 30 天 6 场景确定性模拟（`Seed = 20261214`）
+## 嵌入零依赖 Python 核算内核
+
+在[在线白皮书](https://liyuk.github.io/incentive-ledger/?lang=zh)顶部点击 **嵌入内核 / CLI 校验** 弹窗可一键复制命令行与 API 示例，或直接将零第三方 `pip` 依赖的 `IncentiveKernel` 嵌入 Python `>=3.12` 服务：
+
+```python
+from incentive_ledger import (
+    AttributionMode, CampaignStatus, CampaignVersion,
+    EntitlementBucket, InboundEvent, IncentiveKernel, to_cents,
+)
+
+kernel = IncentiveKernel()
+kernel.register_campaign(
+    CampaignVersion(
+        campaign_id="CMP-WELCOME",
+        rule_version="v1",
+        name="Welcome Points",
+        effective_from="2026-12-01T00:00:00Z",
+        effective_until="2026-12-31T23:59:59Z",
+        status=CampaignStatus.RUNNING,
+        exclusivity_group="welcome",
+        attribution_mode=AttributionMode.DIRECT_ORDER,
+        benefit_type=EntitlementBucket.POINTS,
+        budget_pool_id="POOL-WELCOME",
+        reward_amount=2,
+        cents_per_unit=1,
+        min_order_cents=to_cents("50.00"),
+        per_order_cap_cents=to_cents("100.00"),
+    ),
+    initial_budget_cents=to_cents("5000.00"),
+)
+
+kernel.process_event(InboundEvent(
+    external_event_id="evt_pay_001",
+    event_type="payment_settled",
+    user_id="usr_101",
+    order_id="ord_101",
+    campaign_id="CMP-WELCOME",
+    gross_cents=to_cents("120.00"),
+    fee_cents=to_cents("3.50"),
+    occurred_at="2026-12-10T10:00:00Z",
+    received_at="2026-12-10T10:00:02Z",
+    schema_version="2026-12",
+))
+report = kernel.verify_reconciliation()
+assert report.passed and report.drift_cents == 0
+```
+
+---
+
+## 30 天 6 场景确定性模拟
 
 - **402 条事件 · 226 条 CashFacts · 185 笔发放/批次 · 601 份 PriceSnapshots · 8 条差异工单 · `$0.00` 漂移**：
   - 覆盖裂变返现与重归因冲突（`CMP-REFERRAL-CASHBACK`）、首单阶梯券 `v1→v2` 跨版本延迟（`CMP-FIRST-ORDER-TIER`）、双倍积分 FIFO 过期（`CMP-DOUBLE-POINTS` / `u_points_fifo`）、`$2,500` 闪促池自动熔断暂停（`CMP-FLASH-POOL`）、设备集群刷单环冻结（`CMP-FRAUD-RING`），以及 `u_clawback_demo` 消费 2,500 分后 50% 退款触发 `$15.00` 逆向追回与 `$5.00` `clawback_deficit` 差异。
@@ -84,13 +133,18 @@ PYTHONPATH=src python3 -m incentive_ledger trace u_clawback_demo
 PYTHONPATH=src python3 -m incentive_ledger trace u_points_fifo
 PYTHONPATH=src python3 -m incentive_ledger diffs --status open
 
-# 4. 严格 TypeScript 类型检查并重新打包离线零 CDN 沙盒 docs/index.html
+# 4. 严格 TypeScript 类型检查并重新打包离线零 CDN docs/index.html
 npm ci
 npm run typecheck
 npm run build:demo
 ```
 
 ---
+
+## 贡献与安全
+
+- 贡献流程与守恒门禁请参阅 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
+- 若发现守恒绕过、精度注入或审批越权问题，请按 [`SECURITY.md`](./SECURITY.md) 私密提交。
 
 ## 协议
 

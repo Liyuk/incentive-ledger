@@ -45,10 +45,33 @@ def main() -> None:
             page.wait_for_selector("#headerProofPill")
             proof_text = page.inner_text("#headerProofPill")
             assert "$0.00 Ledger Drift" in proof_text, f"Unexpected EN proof text: {proof_text}"
+            header_text = page.inner_text("header")
+            banner_text = page.inner_text(".banner")
+            for forbidden in ("Seed 20261214", "Zero external CDN"):
+                assert forbidden not in header_text and forbidden not in banner_text, f"Forbidden chrome found: {forbidden}"
+            assert "Interactive Accounting Whitepaper" in header_text
+            # Verify single-row desktop header controls
+            title_box = page.locator("#headerTitle").bounding_box()
+            controls_box = page.locator(".header-controls").bounding_box()
+            assert title_box and controls_box
+            assert abs(title_box["y"] - controls_box["y"]) < 24, f"Header wrapped onto multiple rows: {title_box} vs {controls_box}"
+
             tab_body = page.inner_text("#tabContent")
             assert "S-GRADE FACT LAYER" in tab_body
             assert "Treatment Cohort" not in tab_body, "Probabilistic M-grade chart leaked into Fact Layer"
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero.png"), full_page=False)
+
+            # Verify Embed Kernel / CLI Verify modal opens, copies, and closes cleanly
+            page.click("#embedKernelBtn")
+            page.wait_for_selector("#embedKernelModal.open")
+            cli_text = page.inner_text("#cliSnippetPre")
+            assert "PYTHONPATH=src python3 -m incentive_ledger verify" in cli_text
+            page.click("#copyCliVerifyBtn")
+            page.wait_for_timeout(80)
+            assert "Copied" in page.inner_text("#copyCliVerifyBtn")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(80)
+            assert not page.locator("#embedKernelModal.open").count()
 
             # Verify FIFO lot projection sub-view in Fact Layer
             page.click('button[data-fact-view="entitlements"]')
@@ -63,6 +86,10 @@ def main() -> None:
             page.wait_for_selector("#headerProofPill")
             proof_zh = page.inner_text("#headerProofPill")
             assert "$0.00 账目漂移" in proof_zh, f"Unexpected ZH proof text: {proof_zh}"
+            header_zh = page.inner_text("header")
+            banner_zh = page.inner_text(".banner")
+            for forbidden in ("种子 20261214", "零外部 CDN"):
+                assert forbidden not in header_zh and forbidden not in banner_zh, f"Forbidden ZH chrome found: {forbidden}"
             nav_text = page.inner_text("nav.tabs")
             assert "1. 事实账本层" in nav_text and "4. 经营度量层" in nav_text, f"Unexpected ZH nav: {nav_text}"
             page.screenshot(path=str(SCREENSHOTS_DIR / "hero-zh.png"), full_page=False)
@@ -108,11 +135,11 @@ def main() -> None:
     if errors:
         raise RuntimeError(f"Browser console/page errors detected: {errors}")
 
-    # Convert PNGs to WebP via cwebp
+    # Convert PNGs to WebP via cwebp -q 85
     for name in ["hero", "hero-zh", "adversarial-simulator", "measurement-layer"]:
         png = SCREENSHOTS_DIR / f"{name}.png"
         webp = SCREENSHOTS_DIR / f"{name}.webp"
-        subprocess.run(["cwebp", "-q", "88", str(png), "-o", str(webp)], check=True)
+        subprocess.run(["cwebp", "-q", "85", str(png), "-o", str(webp)], check=True)
         print(f"Captured {png.name} ({png.stat().st_size:,} B) -> {webp.name} ({webp.stat().st_size:,} B)")
 
 

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security & Accounting Integrity Policy
+    url: https://github.com/Liyuk/incentive-ledger/blob/main/SECURITY.md
+    about: Report undisclosed conservation or authorization bypasses privately via Security Advisories.
+  - name: Interactive Accounting Whitepaper
+    url: https://liyuk.github.io/incentive-ledger/
+    about: Inspect the 4-layer MECE architecture, $0.00 conservation proof, and live adversarial injector online.

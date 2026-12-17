@@ -4,13 +4,44 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "incentive-ledger"
-version = "1.1.0"
+version = "1.2.0"
 description = "Auditable growth & incentive ledger kernel: Cash/Entitlements/Budget/Price separation, tri-timestamp attribution, explainable fraud governance, proportional clawbacks, and $0.00 reconciliation."
 readme = "README.md"
 requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Liyuk" }]
 dependencies = []
+keywords = [
+  "incentive-ledger",
+  "double-entry",
+  "accounting",
+  "loyalty-points",
+  "promotions",
+  "attribution",
+  "clawback",
+  "reconciliation",
+  "risk-management",
+  "fintech",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Office/Business :: Financial :: Accounting",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://liyuk.github.io/incentive-ledger/"
+Repository = "https://github.com/Liyuk/incentive-ledger"
+Issues = "https://github.com/Liyuk/incentive-ledger/issues"
+Changelog = "https://github.com/Liyuk/incentive-ledger/blob/main/CHANGELOG.md"
 
 [project.scripts]
 incentive-ledger = "incentive_ledger.cli:main"

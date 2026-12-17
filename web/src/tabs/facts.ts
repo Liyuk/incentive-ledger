@@ -179,7 +179,7 @@ namespace ILTabFacts {
         <div class="card-header">
           <div>
             <h3 class="card-title">${ILUI.esc(ILI18n.pick("BudgetLedger Pools (Atomic Reserve & Cap Auto-Pause)", "BudgetLedger 预算池（原子预留与触顶熔断）"))}</h3>
-            <p class="card-subtitle">${ILUI.esc(ILI18n.pick("Stacked bars: primary = Realized, light blue = Committed, red = Frozen.", "堆叠条：深蓝 = 已实现补贴，浅蓝 = 待核销负债，红 = 风控冻结。"))}</p>
+            <p class="card-subtitle">${ILUI.esc(ILI18n.pick("Stacked bars: forest = Realized, sage = Committed, burgundy = Frozen.", "堆叠条：墨绿 = 已实现补贴，浅灰绿 = 待核销负债，绛红 = 风控冻结。"))}</p>
           </div>
         </div>
         <div class="grid-3">
@@ -197,7 +197,7 @@ namespace ILTabFacts {
                 <div class="kpi-sub">${ILUI.esc(p.campaign_id)} · ${ILUI.esc(ILI18n.pick("owner", "归属"))}: ${ILUI.esc(p.owner)}</div>
                 <div class="pool-bar" title="Realized + Committed + Frozen vs Allocated">
                   <div class="pool-seg" style="width:${pctReal.toFixed(1)}%;background:var(--primary);"></div>
-                  <div class="pool-seg" style="width:${pctComm.toFixed(1)}%;background:#93c5fd;"></div>
+                  <div class="pool-seg" style="width:${pctComm.toFixed(1)}%;background:#6B9080;"></div>
                   <div class="pool-seg" style="width:${pctFrz.toFixed(1)}%;background:var(--red);"></div>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;font-size:11.5px;gap:3px;">
